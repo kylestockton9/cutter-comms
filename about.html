@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How This Site Works</title>
+<meta name="description" content="Technical description of the models, data sources and code behind the Cutter Comms Toolkit.">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  main.tech { grid-template-columns: minmax(0, 1fr); max-width: 940px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .toc a { color: var(--text); text-decoration: none; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); }
+  .toc a:hover { border-color: var(--signal); }
+  .tech section { scroll-margin-top: 60px; }
+  .tech h3 { margin: 0 0 8px; font-size: 20px; color: #fff; }
+  .tech h4 { margin: 18px 0 6px; font-size: 15px; color: #fff; }
+  .tech p, .tech li { font-size: 14.5px; line-height: 1.6; max-width: 76ch; }
+  .tech p { margin: 0 0 10px; }
+  .tech ul, .tech ol { margin: 0 0 12px; padding-left: 20px; }
+  .tech li { margin-bottom: 4px; }
+  .tech b { color: #fff; }
+  .tech a { color: var(--signal); }
+  code { font: 13px var(--mono); background: var(--well); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: #d7e6f7; }
+  pre { margin: 8px 0 12px; padding: 12px 14px; background: var(--well); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+  pre code { border: 0; padding: 0; background: none; font-size: 13px; line-height: 1.55; white-space: pre; }
+  .tech table { margin: 6px 0 14px; }
+  .tech td, .tech th { font-size: 13.5px; vertical-align: top; }
+  .tech td:first-child { color: #fff; font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  .flag { border-left: 4px solid var(--warn); background: var(--well); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin: 10px 0; }
+  html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+<header>
+  <div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div>
+    <h1>How This Site Works</h1>
+    <p>The models, data sources and code behind each page, for anyone who wants to check the working.</p>
+  </div>
+</header>
+
+<main class="tech">
+  <div class="card">
+    <h2>Contents</h2>
+    <nav class="toc" aria-label="Sections">
+      <a href="#arch">Architecture</a><a href="#data">Data and privacy</a><a href="#hf">HF model</a>
+      <a href="#los">VHF / UHF model</a><a href="#sat">SATCOM math</a><a href="#plan">Comms plan</a>
+      <a href="#anim">Animations</a><a href="#limits">Known limits</a><a href="#rebuild">Rebuilding</a>
+    </nav>
+  </div>
+
+  <section class="card" id="arch">
+    <h2>Architecture</h2>
+    <h3>Static files, no server, no build step</h3>
+    <p>The site is plain HTML, CSS and JavaScript. There is no back end, no database, no account system and no framework. Every calculation runs in the browser, and the pages work when opened straight from disk as well as from a web server.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>File</th><th>Size</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>js/engine.js</code></td><td>31 KB</td><td>HF propagation engine. No DOM access; also runs under Node for testing.</td></tr>
+        <tr><td><code>js/refdata.js</code></td><td>186 KB</td><td>CCIR foF2 and M(3000)F2 coefficients (base64 Float32) and IGRF-14 coefficients.</td></tr>
+        <tr><td><code>js/app.js</code></td><td>36 KB</td><td>HF page: inputs, live data, table, 24-hour chart, map.</td></tr>
+        <tr><td><code>js/los.js</code></td><td>25 KB</td><td>VHF and UHF pages (one script, configured per page).</td></tr>
+        <tr><td><code>js/hf-scene.js</code>, <code>js/los-scene.js</code></td><td>12, 13 KB</td><td>Canvas animations.</td></tr>
+        <tr><td><code>js/land.js</code></td><td>781 KB</td><td>Natural Earth 1:50m coastlines, rounded to 0.01°, plus a Leaflet basemap helper.</td></tr>
+        <tr><td><code>vendor/leaflet.min.js</code></td><td>147 KB</td><td>Leaflet 1.9.4, bundled locally. The only third-party library.</td></tr>
+        <tr><td><code>js/plan.js</code>, <code>js/nav.js</code></td><td>10, 2 KB</td><td>Comms plan form and exports; shared navigation bar.</td></tr>
+        <tr><td><code>satcom.html</code></td><td>32 KB</td><td>Self-contained: its script and styles are inline.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Settings persist in <code>localStorage</code> under <code>hfprop.cfg</code> (HF inputs), <code>hfprop.sw</code> (last space weather), <code>cc.vhf</code>, <code>cc.uhf</code> and <code>cc.pace</code>. Nothing else is stored, and clearing site data resets everything.</p>
+  </section>
+
+  <section class="card" id="data">
+    <h2>Data and privacy</h2>
+    <h3>Every outside request the site can make</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Page</th><th>Host</th><th>What is requested</th><th>Position sent?</th></tr></thead>
+      <tbody>
+        <tr><td>HF</td><td><code>services.swpc.noaa.gov</code></td><td>Kp observed and forecast, F10.7 and its 90-day mean, 45-day F10.7 forecast, GOES X-ray flux (with the latest-flare file as fallback), GOES ≥10 MeV protons, NOAA scales</td><td>No</td></tr>
+        <tr><td>HF</td><td><code>prop.kc2g.com</code></td><td>Effective sunspot number fitted to current ionosonde soundings</td><td>No</td></tr>
+        <tr><td>HF</td><td><code>api.open-meteo.com</code></td><td>Weather at a listed shore station only</td><td>The station's preset position, never a typed one</td></tr>
+        <tr><td>VHF, UHF</td><td><code>api.open-meteo.com</code></td><td>Only if "Regional weather download" is selected: a fixed 91-point grid</td><td>No. Only which 60° × 30° region</td></tr>
+        <tr><td>SATCOM, Comms plan, Learn, Home</td><td>none</td><td>Nothing</td><td>No</td></tr>
+      </tbody>
+    </table></div>
+    <p>Any outside host still sees the network address the request comes from. Space weather refreshes every ten minutes; the last good copy is reused if a request fails, and the page says how old it is.</p>
+    <p>The regional grid works by rounding the position down to a region corner (<code>floor((lon+180)/60)</code>, <code>floor((lat+90)/30)</code>), requesting every 5° point in that region, and choosing the nearest sea-level point in the browser. Two units anywhere in the same region produce byte-identical requests.</p>
+  </section>
+
+  <section class="card" id="hf">
+    <h2>HF model</h2>
+    <h3>A point-to-point prediction in the VOACAP tradition, simplified</h3>
+    <p>For each hour and frequency the engine works out which propagation modes exist, how much signal each delivers, how much noise is at each receiver, and from those a probability that the circuit works.</p>
+
+    <h4>1. Geometry and the sun</h4>
+    <p>Great-circle distance, bearing and intermediate points on a spherical earth (6371 km). Solar declination and sub-solar longitude come from the low-precision almanac formulas, giving the solar zenith angle anywhere on the path.</p>
+
+    <h4>2. Magnetic field</h4>
+    <p>IGRF-14 spherical harmonics to degree 13 (epoch 2025.0 with secular variation to degree 8), evaluated at 300 km. This gives the dip angle <i>I</i>, the gyrofrequency (2.8 × 10⁻⁵ MHz per nT), and the modified dip latitude the CCIR maps are indexed by:</p>
+    <pre><code>modip = asin( I / sqrt(I² + cos(latitude)) )</code></pre>
+
+    <h4>3. F2 layer</h4>
+    <p>foF2 and M(3000)F2 come from the CCIR numerical maps, the same coefficient sets used by IRI and VOACAP (988 and 441 coefficients per month, at sunspot numbers 0 and 100). The evaluation is a direct port of IRI's <code>GAMMA1</code> routine. Values are interpolated linearly in sunspot number (capped at 150) and between mid-months.</p>
+    <p>The sunspot number driving the maps starts from the 90-day mean of F10.7, inverted through <code>F = 63.7 + 0.728R + 0.00089R²</code>. When a fresh effective sunspot number is available it replaces that value for the current hour and fades back toward it for forecast hours with a 36-hour time constant. A geomagnetic storm term lowers foF2 by up to 35% at mid and high latitudes once Kp exceeds 3.</p>
+
+    <h4>4. E layer and MUF</h4>
+    <p>foE follows ITU-R P.1239 (solar flux, latitude, season and zenith-angle terms). The F2 basic MUF for one hop of length <i>D</i> follows ITU-R P.533:</p>
+    <pre><code>MUF(D) = [1 + (C_D / C_3000)(B − 1)] · foF2 + (fH / 2)(1 − D / d_max)
+B      = M3000 − 0.124 + (M3000² − 4)[0.0215 + 0.005 sin(7.854/x − 1.9635)]
+x      = max(foF2 / foE, 2)</code></pre>
+    <p>The engine evaluates the lowest-order F2 mode the geometry allows (takeoff angle at least 3°, hop no longer than <i>d_max</i>) and the next order up, taking the lowest MUF among the hop midpoints. An E mode is added for paths under 4,000 km, and a ground-wave mode under 1,500 km. A low-angle F2 ray below 1.05 · foE · sec(i) is treated as screened by the E layer.</p>
+
+    <h4>5. Losses</h4>
+    <ul>
+      <li><b>Free space:</b> <code>32.45 + 20 log f + 20 log(slant range)</code>, with slant range from a mirror reflection at height <code>1490 / M3000 − 176</code> km.</li>
+      <li><b>D-layer absorption:</b> the IONCAP form, summed over two D-region crossings per hop:
+        <pre><code>L = 677.2 · sec(i₁₀₀) · I / ((f + fH)^1.98 + 10.2)    I = max(0.1, −0.04 + exp(−2.937 + 0.8445 · foE))</code></pre></li>
+      <li><b>Solar flare:</b> a D-RAP-style term from the live X-ray flux, applied on the sunlit side above C2 level, scaling as f⁻¹·⁵.</li>
+      <li><b>Polar cap and auroral absorption:</b> from the proton flux and Kp, applied where D-region crossings fall at high geomagnetic latitude.</li>
+      <li><b>Ground reflection:</b> 2 dB per intermediate reflection. <b>Other losses:</b> a flat 9 dB.</li>
+    </ul>
+
+    <h4>6. Ground wave</h4>
+    <p>A spherical-earth residue series for a vertically polarised wave over seawater (ε = 80, σ = 5 S/m, 4/3 earth radius). The first five roots of <code>w₁′(t) − q·w₁(t) = 0</code> are found by Newton iteration with continuation from the perfectly conducting case, using complex Airy functions computed by Maclaurin series. Inside about half a natural unit of distance the result blends into the flat-earth Norton attenuation.</p>
+
+    <h4>7. Antennas and noise</h4>
+    <p>Antennas are generic shapes, not measured patterns: a vertical whip has gain falling toward the zenith and loses efficiency below its quarter-wave frequency at 18 dB per decade; wire and NVIS types trade low-angle for high-angle gain. Receive antenna efficiency is deliberately ignored, because on HF the external noise drops with it.</p>
+    <p>Noise is the power sum of three sources, in dB above thermal: man-made (ITU-R P.372 constants, with the business, residential and rural categories mapped to noisy, typical and quiet ship), galactic (<code>52 − 23 log f</code> above 8 MHz), and atmospheric. Atmospheric noise is a compact fit by latitude, season, day or night and frequency, <b>not</b> the P.372 world maps. A thunderstorm tick adds up to 18 dB to atmospheric noise; a heavy-weather tick adds 6 dB of precipitation static to a shipboard receiver.</p>
+
+    <h4>8. From SNR to an answer</h4>
+    <pre><code>reliability = Φ( ln(MUF / f) / σ ) · Φ( (SNR − required) / 7 dB )</code></pre>
+    <p>Φ is the normal distribution. σ is 0.13 when a fresh effective sunspot number is in use for the next six hours, otherwise 0.16 (0.08 for E modes). The circuit is graded on the weaker direction. Required SNR is 12 dB in 2.7 kHz for SSB voice, 3 dB for ALE linking, 16 dB for a data modem and 8 dB in 300 Hz for DSC. Grades are good at 80%, fair at 50%, poor at 20%.</p>
+    <p>The band is sampled every 0.5 MHz from 2 to 30 MHz. "Best frequency" is the highest reliability, with a small tie-break toward 85% of the MUF. The 24-hour plan holds a frequency until its reliability drops below 80%.</p>
+
+    <h4>Validation so far</h4>
+    <p>foF2 was compared once against 11 fresh ionosonde soundings (mostly Europe at night): 3% mean bias and 14.7% RMS error. NOAA's GloTEC real-time maps were tested as a correction and rejected, because they were less accurate than the CCIR maps against the same soundings (17.5% RMS). Signal-to-noise and reliability have not been compared with VOACAP or measured circuits.</p>
+  </section>
+
+  <section class="card" id="los">
+    <h2>VHF and UHF model</h2>
+    <h3>Smooth-earth diffraction over seawater</h3>
+    <p>Path loss is free space plus a diffraction term from ITU-R P.526 for a smooth spherical earth. Beyond the radio horizon the first-term residue formula applies directly:</p>
+    <pre><code>loss beyond free space = −[ F(X) + G(Y₁) + G(Y₂) ]
+X = 2.188 β f^(1/3) aₑ^(−2/3) d          Y = 9.575×10⁻³ β f^(2/3) aₑ^(−1/3) h</code></pre>
+    <p>Inside the horizon, the clearance of the direct ray over the bulge is compared with 0.552 of the first Fresnel-zone radius. With full clearance the loss is free space only; with less, the diffraction loss is scaled in proportion. β accounts for vertical polarisation over seawater.</p>
+    <p>The effective earth radius factor is <code>k = 157 / (157 + dN/dh)</code>. By default <i>dN/dh</i> is the standard −39 N/km (k = 4/3). With the regional download it is the gradient between the surface and the first pressure level at least 60 m up, with refractivity from</p>
+    <pre><code>N = 77.6 · P / T + 3.73×10⁵ · e / T²</code></pre>
+    <p>A gradient of −157 N/km or steeper is reported as ducting, and k is capped at 6. The link margin is transmit power plus antenna gains, minus cable loss at both ends, minus path loss, minus receiver sensitivity, taken on the weaker direction. Reliable range is the farthest distance where that margin still meets the chosen allowance, found by stepping outward.</p>
+  </section>
+
+  <section class="card" id="sat">
+    <h2>SATCOM math</h2>
+    <h3>Geostationary look angles on a spherical earth</h3>
+    <p>With earth radius 6378.137 km, geostationary radius 42,164.17 km, latitude φ and longitude difference Δ to the satellite:</p>
+    <pre><code>cos γ     = cos φ · cos Δ
+elevation = atan2( cos γ − Rₑ/Rₛ ,  sin γ )
+azimuth   = atan2( sin Δ ,  −sin φ · cos Δ )        (true, 0–360°)
+range     = sqrt( Rₑ² + Rₛ² − 2 Rₑ Rₛ cos γ )</code></pre>
+    <p>Magnetic bearing is the true azimuth minus the variation you enter. Satellite longitudes are publicly reported nominal slots. Real MUOS spacecraft fly slightly inclined orbits and so drift a few degrees north and south over a day, which this ignores, as it does atmospheric refraction and the earth's flattening.</p>
+  </section>
+
+  <section class="card" id="plan">
+    <h2>Comms plan</h2>
+    <h3>A form that never leaves the browser</h3>
+    <p>The table autosaves to <code>localStorage</code>. Exports are built in the page and handed to the browser as a download; nothing is uploaded.</p>
+    <ul>
+      <li><b>CSV:</b> UTF-8 with a byte-order mark so Excel reads it correctly, every cell quoted, and any cell starting with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> prefixed with an apostrophe so a spreadsheet cannot run it as a formula.</li>
+      <li><b>Printable sheet:</b> a self-contained HTML document with its own print stylesheet (landscape).</li>
+      <li><b>Print:</b> the same document loaded into a hidden frame and sent to the print dialog.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="anim">
+    <h2>Animations</h2>
+    <h3>Canvas on the tool pages, pre-rendered clips in the lesson</h3>
+    <p>The HF, VHF, UHF and SATCOM animations are drawn on a canvas every frame from the same numbers the page reports, so they change with the inputs. They are diagrams, not ray traces: the HF view is not to scale, and the line-of-sight view keeps distances true but exaggerates heights. They hold still if the device asks for reduced motion.</p>
+    <p>The lesson clips are GIFs rendered ahead of time by a Python and matplotlib script (<code>tools/animations/make_animations.py</code>), then re-encoded at 960 pixels wide with a shared palette and frame differencing.</p>
+  </section>
+
+  <section class="card" id="limits">
+    <h2>Known limits</h2>
+    <h3>What to distrust</h3>
+    <div class="flag">Several standard formulas (ITU-R P.533, P.1239, P.526, the IONCAP absorption index and the ground-wave series) were implemented from memory of the published methods and have not been checked line by line against the source documents.</div>
+    <ul>
+      <li><b>Equipment presets are estimates.</b> Transmit power, antenna type and antenna height per cutter class, and shore-station power, are placeholders until real values are entered.</li>
+      <li><b>HF atmospheric noise</b> is a rough fit, which matters most at quiet shore sites on the low bands at night.</li>
+      <li><b>HF antennas</b> are generic patterns; real shipboard patterns are shaped by the superstructure.</li>
+      <li><b>No sporadic-E, multipath, fading statistics or interference</b> on HF. No above-the-MUF scatter modes.</li>
+      <li><b>VHF and UHF ranges lean optimistic.</b> They use receiver sensitivity rather than measured shipboard noise, assume open water, and ignore the evaporation duct, terrain and superstructure shadowing.</li>
+      <li><b>Station positions</b> for the eight shore sites are approximate.</li>
+      <li><b>Validation is thin:</b> one foF2 comparison, nothing end to end.</li>
+    </ul>
+    <p>Treat every number as a planning estimate and confirm with a radio check.</p>
+  </section>
+
+  <section class="card" id="rebuild">
+    <h2>Rebuilding the reference data</h2>
+    <h3>Three small scripts in the tools folder</h3>
+    <ul>
+      <li><code>node tools/build-data.js &lt;ccir folder&gt; &lt;igrf14coeffs.txt&gt;</code> regenerates <code>js/refdata.js</code> from the IRI distribution's <code>ccir11.asc</code>–<code>ccir22.asc</code> and the NOAA NCEI IGRF-14 coefficient file.</li>
+      <li><code>node tools/build-land.js &lt;ne_50m_land.geojson&gt;</code> regenerates <code>js/land.js</code> from Natural Earth (public domain).</li>
+      <li><code>python tools/animations/make_animations.py</code> re-renders the lesson clips; <code>compress_gifs.py</code> shrinks them.</li>
+    </ul>
+    <p>The HF engine can be exercised outside the browser: <code>const HF = require('./js/engine.js')</code> under Node exposes <code>pathModes</code>, <code>evalFreq</code>, <code>summary</code> and the lower-level functions.</p>
+  </section>
+</main>
+
+<footer>
+  <p><b>Unofficial.</b> This page describes the site as built; it is not a specification and not an official Coast Guard document.</p>
+</footer>
+<script src="js/nav.js"></script>
+</body>
+</html>

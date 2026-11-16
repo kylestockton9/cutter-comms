@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Communications Plan (PACE)</title>
+<meta name="description" content="Fill in a PACE communications plan and download it as a spreadsheet or printable sheet.">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  main.plan { grid-template-columns: minmax(0, 1fr); max-width: 1280px; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; }
+  .scroll { overflow-x: auto; }
+  table.pace { min-width: 980px; table-layout: fixed; }
+  table.pace th { padding: 6px 6px 8px; vertical-align: bottom; }
+  table.pace th small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; margin-top: 2px; }
+  table.pace td { padding: 5px; border-top: 0; vertical-align: top; }
+  table.pace textarea { min-height: 64px; font: 13px/1.35 system-ui, sans-serif; padding: 7px 8px; }
+  table.pace td.net textarea { font-weight: 600; }
+  th.p { border-bottom: 3px solid var(--good); } th.a { border-bottom: 3px solid var(--signal); }
+  th.c { border-bottom: 3px solid var(--warn); } th.e { border-bottom: 3px solid var(--bad); }
+  th .ltr { font: 700 15px var(--mono); color: #fff; margin-right: 6px; }
+  .del { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); cursor: pointer; font-size: 15px; }
+  .del:hover { color: var(--bad); border-color: var(--bad); }
+  .btn.primary { background: #132c47; border-color: var(--signal); }
+  .btn.danger:hover { border-color: var(--bad); color: var(--bad); }
+  #saved { font-size: 12px; color: var(--muted); margin-left: auto; align-self: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div>
+    <h1>Communications Plan</h1>
+    <p>Build a PACE plan — primary, alternate, contingency, emergency — and download it as a sheet.</p>
+  </div>
+</header>
+
+<main class="plan">
+  <div class="card">
+    <h2><span class="step">1</span> Plan details</h2>
+    <div class="meta">
+      <div><label for="m_unit">Unit / cutter</label><input id="m_unit" data-meta="unit" autocomplete="off"></div>
+      <div><label for="m_op">Operation / mission</label><input id="m_op" data-meta="op" autocomplete="off"></div>
+      <div><label for="m_from">Effective from</label><input id="m_from" data-meta="from" placeholder="150800Z NOV 26" autocomplete="off"></div>
+      <div><label for="m_to">Effective to</label><input id="m_to" data-meta="to" placeholder="220800Z NOV 26" autocomplete="off"></div>
+      <div><label for="m_by">Prepared by</label><input id="m_by" data-meta="by" autocomplete="off"></div>
+      <div><label for="m_mark">Marking (printed top and bottom)</label><input id="m_mark" data-meta="mark" autocomplete="off"></div>
+    </div>
+    <div class="banner">This page is on an unclassified system. What you type is saved only in this browser and is never sent anywhere, but do not enter classified information, and handle the downloaded sheet according to its content.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span> PACE table <span class="right">One row per net or purpose</span></h2>
+    <div class="scroll">
+      <table class="pace">
+        <colgroup><col style="width:15%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:13%"><col style="width:42px"></colgroup>
+        <thead><tr>
+          <th>Net / purpose</th>
+          <th class="p"><span class="ltr">P</span>Primary<small>Best, normal method</small></th>
+          <th class="a"><span class="ltr">A</span>Alternate<small>Nearly as good; used routinely</small></th>
+          <th class="c"><span class="ltr">C</span>Contingency<small>Slower or less convenient</small></th>
+          <th class="e"><span class="ltr">E</span>Emergency<small>Last resort</small></th>
+          <th>Remarks</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="btns">
+      <button class="btn" id="add" type="button">+ Add row</button>
+      <button class="btn" id="common" type="button">Add common net names</button>
+      <button class="btn danger" id="clear" type="button">Clear everything</button>
+      <span id="saved"></span>
+    </div>
+    <p class="hint">In each cell put the system, the frequency or channel, and anything the operator needs, for example "HF voice, 8291 kHz USB" or "VHF Ch 21A". Each step down should use a different system so one failure does not take out two.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span> Instructions</h2>
+    <div class="meta" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))">
+      <div><label for="n_lost">Lost-comms procedure</label><textarea id="n_lost" data-meta="lost" placeholder="When to shift down the PACE plan, how long to wait, where to meet on the next method"></textarea></div>
+      <div><label for="n_notes">Schedules and notes</label><textarea id="n_notes" data-meta="notes" placeholder="Radio check times, reporting schedule, call signs, authentication reference"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span> Download</h2>
+    <div class="btns" style="margin-top:0">
+      <button class="btn primary" id="dlHtml" type="button">Download printable sheet (.html)</button>
+      <button class="btn primary" id="dlCsv" type="button">Download spreadsheet (.csv)</button>
+      <button class="btn" id="print" type="button">Print / save as PDF</button>
+    </div>
+    <p class="hint">The printable sheet opens in any browser and prints on one landscape page for a typical plan. The spreadsheet opens in Excel.</p>
+  </div>
+</main>
+
+<footer>
+  <p><b>What this is.</b> A blank form for laying out a PACE plan, not an official Coast Guard product or format. Use the HF, VHF and UHF pages to check that each method will actually reach before you commit it to the plan.</p>
+</footer>
+
+<script src="js/plan.js"></script>
+<script src="js/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HF Frequency Guide for Cutters</title>
+<meta name="description" content="HF frequency prediction for USCG cutters using live space weather and local weather, with plain-language reasons for each frequency.">
+<link rel="stylesheet" href="vendor/leaflet.min.css">
+<style>
+  :root {
+    --bg: #07111f; --panel: #0d1b2e; --panel-2: #12243c; --line: #1e3654; --well: #0a1626;
+    --text: #e6eef8; --muted: #8aa0ba; --stripe: #ff5a36; --signal: #5fd4ff;
+    --good: #4ade80; --warn: #fbbf24; --bad: #f87171;
+    --r0: #13263f; --r1: #1d4a6e; --r2: #2b7fae; --r3: #5fd4ff;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 14px; padding: 18px 24px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #0c1a2e, var(--bg)); }
+  .stripe { display: flex; gap: 4px; transform: skewX(-26deg); height: 34px; flex: none; }
+  .stripe i { display: block; height: 100%; }
+  .stripe i:nth-child(1) { width: 14px; background: var(--stripe); }
+  .stripe i:nth-child(2) { width: 4px; background: #fff; }
+  .stripe i:nth-child(3) { width: 5px; background: #2f6fd6; }
+  h1 { font-size: 20px; margin: 0; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 8px; display: grid; gap: 16px; grid-template-columns: 370px minmax(0, 1fr); align-items: start; }
+  #inputs, #outputs { display: grid; gap: 16px; min-width: 0; }
+  @media (max-width: 940px) { main { grid-template-columns: minmax(0, 1fr); } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
+  .card h2 { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .card h2 .right { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--stripe); color: #fff; font-size: 11px; letter-spacing: 0; }
+
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  label:first-child { margin-top: 0; }
+  input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--well); color: var(--text); font: 14px var(--mono); }
+  select { font-family: inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  input[type=checkbox] { width: auto; margin: 0 6px 0 0; }
+  input[type=range] { padding: 0; accent-color: var(--signal); }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+  input.invalid { border-color: var(--bad); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row > div > label { margin-top: 10px; }
+  .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  .check { display: flex; align-items: flex-start; font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+  .btn:hover { border-color: #35608f; }
+  .btn[aria-pressed="true"] { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal) inset; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .sub { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+  .sub > b { font-size: 13px; }
+
+  .dtg { font: 600 22px var(--mono); color: #fff; }
+  .dtg small { font: 12px system-ui, sans-serif; color: var(--muted); margin-left: 8px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
+  .tile { background: var(--well); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+  .tile .k { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .tile .v { font: 600 20px/1.2 var(--mono); color: #fff; }
+  .tile .s { font-size: 11.5px; color: var(--muted); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--muted); }
+  .dot.good { background: var(--good); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+  .banner { margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13px; border: 1px solid #6b5514; background: #2a2209; color: #fde9a8; }
+  .banner.bad { border-color: #7a2b2b; background: #2d1010; color: #fecaca; }
+  #manual { margin-top: 10px; }
+
+  .best { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 640px) { .best { grid-template-columns: minmax(0, 1fr); } }
+  .hero .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .hero .v { font: 600 38px/1.1 var(--mono); color: #fff; }
+  .hero .v small { font-size: 15px; color: var(--muted); font-weight: 400; }
+  .hero .s { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start; }
+  .why p { margin: 10px 0 0; font-size: 14px; }
+  .sched { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13.5px; }
+  .sched li { display: grid; grid-template-columns: 118px 96px 1fr; gap: 8px; align-items: center; }
+  .sched .t, .sched .f { font-family: var(--mono); }
+  .sched .f { color: #fff; }
+
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; border: 1px solid; white-space: nowrap; }
+  .pill.good { color: var(--good); border-color: #1f5f3a; background: #0c2318; }
+  .pill.fair { color: var(--warn); border-color: #6b5514; background: #2a2209; }
+  .pill.poor { color: #fb923c; border-color: #6b3a14; background: #2a1809; }
+  .pill.closed { color: var(--bad); border-color: #7a2b2b; background: #2d1010; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 4px 8px 8px; }
+  td { padding: 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+  tr.f { cursor: pointer; }
+  tr.f:hover td { background: var(--panel-2); }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.fq { color: #fff; font-weight: 600; }
+  td.fq small { display: block; color: var(--muted); font: 400 11.5px system-ui, sans-serif; }
+  .bar { height: 8px; border-radius: 4px; background: var(--well); min-width: 70px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 4px; background: var(--signal); }
+  .chev { color: var(--muted); transition: transform .15s; display: inline-block; }
+  tr.open .chev { transform: rotate(90deg); }
+  tr.why-row td { background: var(--well); padding: 6px 12px 12px; }
+  .reasons { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 13.5px; }
+  .reasons li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+  .ic { font-weight: 700; text-align: center; }
+  .ic.good { color: var(--good); } .ic.warn { color: var(--warn); } .ic.bad { color: var(--bad); } .ic.info { color: var(--muted); }
+  @media (max-width: 560px) { .hide-sm { display: none; } }
+
+  #heatWrap { position: relative; }
+  #heat { width: 100%; height: auto; display: block; }
+  #heat text { fill: var(--muted); font: 15px system-ui, sans-serif; }
+  #heat .cell { cursor: pointer; }
+  #tip { position: absolute; pointer-events: none; background: #050c16; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 12px; white-space: nowrap; display: none; z-index: 5; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; align-items: center; }
+  .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .legend .ln { width: 18px; height: 0; border-top: 2px solid #fff; vertical-align: 3px; border-radius: 0; }
+
+  #map { height: 380px; border-radius: 8px; background: var(--well); }
+  .leaflet-container { font: inherit; background: var(--well); }
+  .tiles-dark { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.7); }
+  .pin { width: 16px; height: 16px; border-radius: 50%; background: var(--stripe); border: 3px solid #fff; }
+  .pin.b { background: var(--signal); }
+
+  footer { max-width: 1280px; margin: 0 auto; padding: 8px 16px 40px; color: var(--muted); font-size: 12.5px; }
+  footer b { color: var(--text); }
+  footer a { color: var(--signal); }
+  .when { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 4px; }
+  .when .big { font: 600 19px/1.2 system-ui, sans-serif; color: #fff; }
+  .when small { font-size: 12px; color: var(--muted); }
+  .when .z { text-align: right; }
+  .when .z .big { font: 600 22px/1.2 var(--mono); color: var(--signal); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-left: 10px; vertical-align: middle; }
+  .seg button { background: var(--panel-2); color: var(--muted); border: 0; padding: 4px 10px; font: 600 12px system-ui, sans-serif; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #132c47; color: #fff; box-shadow: 0 0 0 1px var(--signal) inset; }
+  details.explain { margin-top: 12px; font-size: 13.5px; }
+  details.explain summary { cursor: pointer; color: var(--signal); font-size: 13px; }
+  details.explain dl { margin: 10px 0 0; display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; }
+  details.explain dt { color: #fff; font-weight: 600; }
+  details.explain dd { margin: 0; color: var(--muted); }
+  @media (max-width: 560px) { details.explain dl { grid-template-columns: 1fr; gap: 2px; } details.explain dd { margin-bottom: 8px; } }
+  #scene { display: block; width: 100%; height: 340px; border-radius: 8px; background: #050c16; }
+  .scene-cap { margin: 10px 0 2px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .scene-cap b { font-family: var(--mono); color: #fff; }
+  .scene-cap span:last-child { flex: 1 1 260px; }
+  td { padding-top: 6px; padding-bottom: 6px; }
+  /* Page layout: inputs on the left, each beside the output it drives */
+  main { grid-template-areas: "cutter sw" "circuit map" "mode rec" "scene scene" "heat heat" "table table"; }
+  #inputs, #outputs { display: contents; }
+  main { align-items: stretch; }
+  #cCutter { grid-area: cutter; } #cSw { grid-area: sw; } #cCircuit { grid-area: circuit; } #cMap { grid-area: map; }
+  #cMode { grid-area: mode; } #cRec { grid-area: rec; } #sceneCard { grid-area: scene; } #cHeat { grid-area: heat; } #cTable { grid-area: table; }
+  #cMap { display: flex; flex-direction: column; }
+  #cMap #map { flex: 1; height: auto; min-height: 360px; }
+  @media (max-width: 940px) {
+    main { grid-template-areas: "cutter" "circuit" "map" "mode" "sw" "rec" "scene" "heat" "table"; }
+  }
+  .ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin-top: 6px; }
+  @media (max-width: 640px) { .ctl { grid-template-columns: 1fr; } }
+  #sceneCard .when { margin-bottom: 10px; }
+  #scene { height: 380px; }
+  #cHeat #heat { max-height: 420px; }
+  .wx { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--well); }
+  .wx .wxh { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .wx .check { margin-top: 6px; font-size: 13px; color: var(--text); align-items: center; }
+  details.explain p { color: var(--muted); margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div>
+    <h1>HF Frequency Guide</h1>
+    <p>Which HF frequency will work, when, and why — from live space weather and local weather.</p>
+  </div>
+</header>
+
+<main>
+  <section id="inputs">
+    <div class="card" id="cCutter">
+      <h2><span class="step">1</span> Your cutter</h2>
+      <label for="cls">Class preset</label>
+      <select id="cls"></select>
+      <div class="row">
+        <div><label for="pwr">Transmit power (W)</label><input id="pwr" type="number" min="1" max="10000" step="1"></div>
+        <div><label for="ant">Antenna</label><select id="ant"></select></div>
+      </div>
+      <label for="nz">Receive noise aboard</label>
+      <select id="nz"></select>
+      <p class="hint">Presets are typical starting values, not a record of any hull's installed suite. Set power and antenna to match yours.</p>
+    </div>
+
+    <div class="card" id="cCircuit">
+      <h2><span class="step">2</span> The circuit</h2>
+      <b style="font-size:13px">Your position</b>
+      <div class="row">
+        <div><label for="latA">Latitude</label><input id="latA" placeholder="36 30.0N" autocomplete="off"></div>
+        <div><label for="lonA">Longitude</label><input id="lonA" placeholder="074 24.0W" autocomplete="off"></div>
+      </div>
+      <div class="wx">
+        <span class="wxh">Weather at your position right now</span>
+        <label class="check"><input type="checkbox" id="tsA"> Thunderstorms in the area</label>
+        <label class="check"><input type="checkbox" id="hvA"> Heavy rain, or wind over 34 knots</label>
+      </div>
+      <div class="sub">
+        <b>Who you are talking to</b>
+        <label for="far">Station</label>
+        <select id="far"></select>
+        <div class="row">
+          <div><label for="latB">Latitude</label><input id="latB" autocomplete="off"></div>
+          <div><label for="lonB">Longitude</label><input id="lonB" autocomplete="off"></div>
+        </div>
+        <div class="row">
+          <div><label for="pwrB">Their power (W)</label><input id="pwrB" type="number" min="1" max="20000"></div>
+          <div><label for="antB">Their antenna</label><select id="antB"></select></div>
+        </div>
+      </div>
+      <div class="wx" id="wxBman">
+        <span class="wxh">Weather at their position, if you know it</span>
+        <label class="check"><input type="checkbox" id="tsB"> Thunderstorms in the area</label>
+        <label class="check"><input type="checkbox" id="hvB"> Heavy rain, or wind over 34 knots</label>
+      </div>
+      <p class="hint" id="wxBauto" hidden>Weather at this shore station is looked up automatically. Its position is fixed and public, so the lookup says nothing about where you are.</p>
+      <p class="hint">Decimal degrees or degrees-minutes with N/S/E/W. Station positions are approximate.</p>
+      <details class="explain">
+        <summary>Why you tick the weather yourself</summary>
+        <p>Weather changes one thing here: how much noise the receiver hears. Lightning makes static crashes that are worst on the lower frequencies, and heavy rain or spray hitting the antenna makes a steady hiss. Ticking a box adds that noise to the prediction for that end of the circuit.</p>
+        <p>The page could look this up from a weather service, but it would have to send the service your position to do it. So it never does: your position, and the position of another cutter, stay in this browser. Only the fixed Coast Guard shore stations in the list are looked up, because their locations are already public.</p>
+        <p>The boxes describe conditions now and are applied to every hour of the look-ahead. Leave them clear and the page assumes fair weather.</p>
+      </details>
+    </div>
+
+    <div class="card" id="cMode">
+      <h2><span class="step">3</span> Mode</h2>
+      <label for="mode">What you are sending</label>
+      <select id="mode"></select>
+      <p class="hint">The whole HF band, 2 to 30 MHz, is always checked.</p>
+    </div>
+
+  </section>
+
+  <section id="outputs">
+    <div class="card" id="cSw">
+      <h2>Space weather <span class="right" id="swAge"></span></h2>
+      <div class="tiles" id="swTiles"></div>
+      <div id="swBanners"></div>
+      <details class="explain">
+        <summary>What these numbers mean</summary>
+        <dl>
+          <dt>Solar flux</dt><dd>How strongly the sun is radiating at a 10.7 cm radio wavelength today, a stand-in for the ultraviolet that builds the ionosphere. About 70 is a quiet sun, 100–150 is moderate, 200 or more is very active. Higher flux means higher frequencies stay usable. The 90-day mean matters more than today's value because the ionosphere responds slowly.</dd>
+          <dt>Sunspot no.</dt><dd>The same idea on the sunspot scale that the prediction maps are built on (0 is solar minimum, 100–150 a strong maximum). "Effective" means it has been adjusted to match what ionosphere sounders around the world are measuring today.</dd>
+          <dt>Kp</dt><dd>How disturbed the earth's magnetic field is, from 0 (calm) to 9 (extreme storm). Under 4 is quiet. At 5 and above a geomagnetic storm lowers the usable frequencies and adds absorption, mostly at high latitudes.</dd>
+          <dt>X-ray now</dt><dd>The sun's X-ray output right now, graded A, B, C, M, X, each ten times the last. A, B and C are background. An M or X reading is a flare, which blacks out the lower HF frequencies on the sunlit side of the earth for minutes to an hour.</dd>
+          <dt>Protons</dt><dd>High-energy particles arriving from the sun. Below 10 is normal. Above 10 is a radiation storm, which absorbs HF on paths that cross the polar regions, sometimes for days.</dd>
+          <dt>NOAA scales</dt><dd>NOAA's 0-to-5 summary of the same three hazards: R for radio blackouts from flares, S for solar radiation storms, G for geomagnetic storms. All zeros means nothing unusual.</dd>
+        </dl>
+      </details>
+      <div id="manual">
+      </div>
+    </div>
+
+    <div class="card" id="cRec">
+      <h2>Recommendation <span class="right"><span id="pathInfo"></span> <span class="seg" role="group" aria-label="Frequency units"><button type="button" data-unit="khz">kHz</button><button type="button" data-unit="mhz">MHz</button></span></span></h2>
+      <div class="best">
+        <div class="hero" id="hero"></div>
+        <div class="trio" id="trio"></div>
+      </div>
+      <p class="hint"><b>Best frequency</b> is the one most likely to get through this hour with your power, antenna and noise. <b>MUF</b> is the highest frequency the ionosphere will bend back on a typical day, <b>FOT</b> is the traditional planning figure of 85% of the MUF, and <b>LUF</b> is the lowest frequency that still beats absorption and noise.</p>
+      <div class="why" id="drivers"></div>
+      <ul class="sched" id="sched"></ul>
+    </div>
+
+    <div class="card" id="sceneCard">
+      <h2>What the signal is doing <span class="right">Move the sliders to try another time or frequency</span></h2>
+      <div class="when" id="dtg"></div>
+      <canvas id="scene" role="img" aria-label="Animated side view of the radio signal travelling between the two stations by way of the ionosphere"></canvas>
+      <p class="scene-cap" id="sceneCap"></p>
+      <div class="ctl">
+        <div>
+          <label for="off">Time: now to 72 hours ahead</label>
+          <input id="off" type="range" min="0" max="72" step="1" value="0">
+          <div class="btns"><button class="btn" id="now" type="button">Now</button><button class="btn" data-add="6" type="button">+6 h</button><button class="btn" data-add="12" type="button">+12 h</button><button class="btn" data-add="24" type="button">+24 h</button></div>
+        </div>
+        <div>
+          <label for="sceneF">Frequency: 2 to 30 MHz</label>
+          <input id="sceneF" type="range" min="2" max="30" step="0.5" value="8">
+          <div class="btns"><button class="btn" id="sceneBest" type="button" hidden>Back to best frequency</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="cTable">
+      <h2>Frequency by frequency <span class="right">Select a row for the reasons</span></h2>
+      <table>
+        <thead><tr><th>Frequency</th><th>Outlook</th><th class="hide-sm">Reliability</th><th>SNR</th><th class="hide-sm">Path</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="card" id="cHeat">
+      <h2>Next 24 hours, 2–30 MHz <span class="right">Select a column to jump to that hour</span></h2>
+      <div id="heatWrap"><svg id="heat" viewBox="0 0 760 330" role="img" aria-label="Circuit reliability by frequency and hour"></svg><div id="tip"></div></div>
+      <div class="legend">
+        <span>Chance the circuit works:</span>
+        <span><i style="background:var(--r0)"></i>under 20%</span><span><i style="background:var(--r1)"></i>20–50%</span>
+        <span><i style="background:var(--r2)"></i>50–80%</span><span><i style="background:var(--r3)"></i>80% or more</span>
+        <span><i class="ln"></i>MUF</span>
+      </div>
+    </div>
+
+    <div class="card" id="cMap">
+      <h2>Path map <span class="right"><button class="btn" id="pickA" type="button" aria-pressed="true">Click sets your position</button> <button class="btn" id="pickB" type="button" aria-pressed="false">Click sets far end</button></span></h2>
+      <div id="map"></div>
+      <p class="hint" id="mapNote">Shaded area is night. The line is the great-circle path the signal follows.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><b>What this is.</b> A planning aid, not VOACAP and not an official Coast Guard product. The F2 layer comes from the CCIR numerical maps of foF2 and M(3000)F2 (the same maps VOACAP and IRI use) with the IGRF-14 magnetic field, the MUF from ITU-R P.533, the E layer from ITU-R P.1239, and ground wave from a spherical-earth calculation over seawater. Absorption, antenna patterns and atmospheric noise are simpler approximations. Checked against live ionosonde soundings, foF2 was within about 15%, which is the normal day-to-day spread around the monthly median. It does not model sporadic-E, multipath or interference from other stations. Always confirm with a radio check or ALE sounding, and follow your communications plan.</p>
+  <p><b>Live data.</b> Solar flux, Kp (observed and 3-day forecast), GOES X-ray and proton flux, and NOAA scales come from the NOAA Space Weather Prediction Center. The effective sunspot number, fitted to today's worldwide ionosonde soundings, comes from prop.kc2g.com. Weather at your own position is whatever you tick; it is never looked up. The thunderstorm forecast for a listed shore station comes from Open-Meteo, using only that station's public position. All calculations run in your browser; the last good data is kept for offline use.</p>
+</footer>
+
+<script src="vendor/leaflet.min.js"></script>
+<script src="js/land.js"></script>
+<script src="js/refdata.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/hf-scene.js"></script>
+<script src="js/app.js"></script>
+<script src="js/nav.js"></script>
+</body>
+</html>

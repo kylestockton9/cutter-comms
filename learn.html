@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio Basics for Cutters</title>
+<meta name="description" content="A short radio theory lesson covering the ideas behind the HF, VHF, UHF and SATCOM tools.">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  main.learn { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .toc a { color: var(--text); text-decoration: none; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); }
+  .toc a:hover { border-color: var(--signal); }
+  .lesson h2 { font-size: 12px; }
+  .lesson h3 { margin: 0 0 8px; font-size: 21px; color: #fff; letter-spacing: 0; text-transform: none; }
+  .lesson h4 { margin: 20px 0 6px; font-size: 15px; color: #fff; }
+  .lesson p, .lesson li { font-size: 15px; line-height: 1.6; max-width: 70ch; }
+  .lesson p { margin: 0 0 12px; }
+  .lesson ul { margin: 0 0 12px; padding-left: 20px; }
+  .lesson li { margin-bottom: 5px; }
+  .lesson b { color: #fff; }
+  figure { margin: 16px 0; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #050c16; }
+  figcaption { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .use { margin-top: 14px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); border-left: 4px solid var(--signal); background: var(--well); font-size: 14px; }
+  .use a { color: var(--signal); }
+  .lesson table { margin: 6px 0 14px; }
+  .lesson td, .lesson th { font-size: 14px; }
+  .lesson td:first-child { color: #fff; font-weight: 600; white-space: nowrap; }
+  .key { display: grid; grid-template-columns: 150px 1fr; gap: 8px 14px; margin: 0; }
+  .key dt { color: #fff; font-weight: 600; font-size: 14px; }
+  .key dd { margin: 0; color: var(--muted); font-size: 14px; }
+  @media (max-width: 560px) { .key { grid-template-columns: 1fr; gap: 2px; } .key dd { margin-bottom: 8px; } .lesson td:first-child { white-space: normal; } }
+  html { scroll-behavior: smooth; }
+  .lesson { scroll-margin-top: 60px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div>
+    <h1>Radio Basics</h1>
+    <p>A short lesson on the ideas behind every tool on this site. About fifteen minutes.</p>
+  </div>
+</header>
+
+<main class="learn">
+  <div class="card">
+    <h2>In this lesson</h2>
+    <nav class="toc" aria-label="Lesson sections">
+      <a href="#bands">1. The three bands</a>
+      <a href="#db">2. Signal, noise and decibels</a>
+      <a href="#hf">3. HF and the ionosphere</a>
+      <a href="#window">4. Picking an HF frequency</a>
+      <a href="#sun">5. The sun and space weather</a>
+      <a href="#los">6. VHF and UHF line of sight</a>
+      <a href="#sat">7. SATCOM</a>
+      <a href="#pace">8. Building a PACE plan</a>
+      <a href="#terms">Quick reference</a>
+    </nav>
+  </div>
+
+  <section class="card lesson" id="bands">
+    <h2><span class="step">1</span> The three bands</h2>
+    <h3>Frequency decides where a signal can go</h3>
+    <p>Every radio signal is a wave, and its <b>frequency</b> is how many times it cycles each second. One million cycles a second is a megahertz (MHz); one thousand is a kilohertz (kHz), so 8,000 kHz and 8 MHz are the same thing. Frequency matters because it decides how the signal travels, and that is the single most useful idea on this page.</p>
+    <table>
+      <thead><tr><th>Band</th><th>Frequencies</th><th>How it travels</th><th>Typical reach</th></tr></thead>
+      <tbody>
+        <tr><td>HF</td><td>2–30 MHz</td><td>Bends back to earth off the ionosphere</td><td>Hundreds to thousands of miles</td></tr>
+        <tr><td>VHF</td><td>30–300 MHz</td><td>Straight line</td><td>To the horizon, a little beyond</td></tr>
+        <tr><td>UHF</td><td>300 MHz–3 GHz</td><td>Straight line; passes through the ionosphere</td><td>To the horizon, or up to a satellite</td></tr>
+      </tbody>
+    </table>
+    <p>Military "UHF line of sight" radios work from 225 to 400 MHz, which straddles the textbook VHF/UHF boundary but behaves the same way: straight lines only.</p>
+    <figure>
+      <img src="media/10_bands_hf_vhf_uhf_compared.gif" alt="Animation of one cutter transmitting on HF, VHF and UHF SATCOM: HF bends off the ionosphere, VHF travels straight, and UHF SATCOM goes up to a satellite that relays it back down" width="960" height="540" loading="lazy">
+      <figcaption>One cutter, three ways out. HF comes back down far away, VHF goes straight until the earth curves out from under it, and UHF SATCOM goes up to a satellite. UHF line-of-sight radios are not shown: they behave like VHF.</figcaption>
+    </figure>
+    <div class="use">On this site: each band has its own page because each needs a different question answered. HF asks "which frequency, and when?" VHF and UHF ask "how far?" SATCOM asks "where do I point?"</div>
+  </section>
+
+  <section class="card lesson" id="db">
+    <h2><span class="step">2</span> Signal, noise and decibels</h2>
+    <h3>A circuit works when the signal beats the noise</h3>
+    <p>A receiver always hears <b>noise</b>: static from lightning, hiss from the galaxy, and above all the electrical racket of the ship itself. A signal is readable only when it is stronger than that noise. The gap between them is the <b>signal-to-noise ratio (SNR)</b>, and it is the number that decides whether you get through.</p>
+    <p>This is why a quiet receive site hears stations a noisy one cannot, and why transmitting more power is not the only fix: lowering the noise helps exactly as much.</p>
+    <h4>Decibels</h4>
+    <p>Radio signals weaken by factors of millions or trillions on the way, so strength is measured in <b>decibels (dB)</b>, which turn "times stronger" into numbers you can add and subtract.</p>
+    <table>
+      <thead><tr><th>Change in power</th><th>In dB</th><th>What it means in practice</th></tr></thead>
+      <tbody>
+        <tr><td>2 times</td><td class="num">+3 dB</td><td>Doubling your power. Barely noticeable.</td></tr>
+        <tr><td>10 times</td><td class="num">+10 dB</td><td>A clear improvement.</td></tr>
+        <tr><td>100 times</td><td class="num">+20 dB</td><td>Weak and scratchy becomes strong and clear.</td></tr>
+        <tr><td>One tenth</td><td class="num">−10 dB</td><td>The same in reverse.</td></tr>
+      </tbody>
+    </table>
+    <p>A dB figure is always a comparison, so ask "over what?" On this site it is usually the <b>margin</b>: how many dB the signal has to spare above the minimum the receiver needs.</p>
+    <ul>
+      <li><b>Negative margin:</b> it will not work. Three dB short might be fixed with power; thirty dB short needs a different frequency, antenna or relay.</li>
+      <li><b>0 to 10 dB:</b> on the edge. It will drop in and out.</li>
+      <li><b>10 to 20 dB:</b> workable, with room for ordinary fading.</li>
+      <li><b>20 dB or more:</b> solid.</li>
+    </ul>
+    <div class="use">On this site: the HF page reports SNR and the VHF and UHF pages report margin over receiver sensitivity. "Receive noise aboard" on the HF page is you telling the tool how loud your own ship is.</div>
+  </section>
+
+  <section class="card lesson" id="hf">
+    <h2><span class="step">3</span> HF and the ionosphere</h2>
+    <h3>HF reaches beyond the horizon by bouncing off the sky</h3>
+    <p>Between about 60 and 400 km up, sunlight strips electrons from the thin air and leaves electrically charged layers called the <b>ionosphere</b>. HF signals that go up into it are bent back down, landing far beyond the horizon. That is a <b>sky wave</b>, and it is how a cutter mid-ocean talks to a station a thousand miles away with no satellite.</p>
+    <p>Three layers matter:</p>
+    <ul>
+      <li><b>D layer (lowest, daytime only):</b> does not bend signals; it <b>absorbs</b> them, the lower frequencies most. It vanishes at night.</li>
+      <li><b>E layer (daytime):</b> bends lower HF over short and medium distances.</li>
+      <li><b>F2 layer (highest, day and night):</b> does most of the long-distance work. It is densest in the afternoon and thins through the night.</li>
+    </ul>
+    <figure>
+      <img src="media/01_hf_skywave_skip_zone.gif" alt="Animation of an HF sky wave leaving a cutter, refracting off the ionosphere and landing far away, with a skip zone in between" width="960" height="540" loading="lazy">
+      <figcaption>The sky wave comes down far away. Between where the ground wave dies and the sky wave lands is the skip zone, where nobody hears you.</figcaption>
+    </figure>
+    <h4>Ground wave and the skip zone</h4>
+    <p>Part of an HF signal also hugs the sea surface as a <b>ground wave</b>. Seawater carries it well, especially at the low end of the band, out to a hundred miles or more. Beyond ground-wave range but closer than the sky wave's first landing point is the <b>skip zone</b>: a ring where the signal passes overhead.</p>
+    <h4>Close-in work: NVIS</h4>
+    <p>To cover the skip zone, send a low frequency nearly straight up so it comes back down all around you. This is <b>near-vertical incidence skywave (NVIS)</b>. It needs a frequency low enough for the layer to turn back at that steep angle, and an antenna that radiates upward. A vertical whip does the opposite: it sends power toward the horizon and almost nothing overhead.</p>
+    <figure>
+      <img src="media/04_hf_nvis.gif" alt="Animation of a near-vertical HF signal going straight up and returning to cover the area around the transmitter" width="960" height="540" loading="lazy">
+      <figcaption>NVIS fills in the area the normal sky wave skips over.</figcaption>
+    </figure>
+    <h4>Long hauls: bounce after bounce</h4>
+    <p>One bounce off the F2 layer covers at most about 2,000 nautical miles. Farther than that, the signal bounces off the sea and goes up again. Each extra bounce passes through the absorbing D layer twice more, so long daytime paths punish low frequencies.</p>
+    <figure>
+      <img src="media/05_hf_long_haul_bounces.gif" alt="Animation of an HF signal bouncing several times between the ionosphere and the sea" width="960" height="540" loading="lazy">
+      <figcaption>The sea is a good reflector, so a sky wave can bounce again and again.</figcaption>
+    </figure>
+    <div class="use">On this site: the <a href="hf.html">HF page</a> works out which of these the signal will use (ground wave, the E layer, or one or more bounces off the F2 layer) and shows it in the "What the signal is doing" animation.</div>
+  </section>
+
+  <section class="card lesson" id="window">
+    <h2><span class="step">4</span> Picking an HF frequency</h2>
+    <h3>There is a window, and it moves all day</h3>
+    <p>At any moment, only some HF frequencies will work on a given path. The window has a top and a bottom.</p>
+    <ul>
+      <li><b>MUF, maximum usable frequency:</b> the top. Go higher and the F2 layer cannot bend the signal enough; it passes through into space. More power does not help.</li>
+      <li><b>LUF, lowest usable frequency:</b> the bottom. Go lower and the D layer absorbs the signal, and the noise is worse too. More power or a better antenna does lower the LUF a little.</li>
+      <li><b>FOT, the traditional working frequency:</b> 85% of the MUF. The MUF is an average, so the layer only supports it about half the days; dropping to 85% works about nine days in ten.</li>
+    </ul>
+    <figure>
+      <img src="media/02_hf_luf_muf_frequency.gif" alt="Animation stepping a frequency from below the LUF, where it is absorbed, through the usable window, to above the MUF, where it passes through the ionosphere" width="960" height="540" loading="lazy">
+      <figcaption>Too low and it is absorbed; too high and it escapes; in between it comes back down.</figcaption>
+    </figure>
+    <h4>Day and night</h4>
+    <p>The whole window slides with the sun. By day the F2 layer is dense, so the MUF is high, but the D layer is there too, so the LUF is high as well: work the <b>upper</b> part of the band. At night the D layer disappears and the F2 layer thins, so both edges drop: work <b>lower</b>. The rule of thumb is <b>"sun up, freq up; sun down, freq down"</b>, with the changeover around sunrise and sunset along the path, not at your ship.</p>
+    <figure>
+      <img src="media/03_hf_day_vs_night.gif" alt="Animation of the ionosphere by day and by night showing the D layer disappearing and the usable frequencies dropping" width="960" height="540" loading="lazy">
+      <figcaption>Sunlight builds the ionosphere, so the usable frequencies rise and fall with it.</figcaption>
+    </figure>
+    <div class="use">On this site: the <a href="hf.html">HF page</a> shows the LUF, FOT and MUF for your path, a best frequency, and a 24-hour chart of the moving window. "Best frequency" can differ from the FOT, especially at night when there is no absorption to dodge and a lower frequency is simply more dependable.</div>
+  </section>
+
+  <section class="card lesson" id="sun">
+    <h2><span class="step">5</span> The sun and space weather</h2>
+    <h3>The sun builds the ionosphere, and sometimes wrecks it</h3>
+    <p>Because the ionosphere is made by sunlight, HF follows the sun on three time scales: the daily cycle above, the seasons, and the roughly eleven-year <b>solar cycle</b>. Near solar maximum the upper HF band is open much of the day; near minimum you live in the lower half.</p>
+    <dl class="key">
+      <dt>Solar flux</dt><dd>How active the sun is, measured by its radio output. Around 70 is quiet, 100–150 moderate, 200 or more very active. Higher flux means a higher MUF.</dd>
+      <dt>Sunspot number</dt><dd>The same thing on a different scale. More sunspots, higher usable frequencies.</dd>
+      <dt>Kp index</dt><dd>How disturbed the earth's magnetic field is, 0 to 9. At 5 and above a geomagnetic storm lowers the MUF and adds absorption, worst at high latitudes.</dd>
+      <dt>Solar flare</dt><dd>A burst of X-rays that suddenly thickens the D layer on the sunlit side of the earth. Lower HF frequencies fade out for minutes to an hour. Moving up in frequency, or waiting, are the only cures.</dd>
+      <dt>Proton event</dt><dd>Particles from the sun funnelled into the polar regions. Paths over the poles can be absorbed for days.</dd>
+    </dl>
+    <div class="use">On this site: the space weather card on the <a href="hf.html">HF page</a> shows today's values from NOAA and feeds them into the prediction. Thunderstorms and heavy rain matter too, but as noise at the receiver, which is why that page asks you to tick them.</div>
+  </section>
+
+  <section class="card lesson" id="los">
+    <h2><span class="step">6</span> VHF and UHF line of sight</h2>
+    <h3>If the antennas cannot see each other, the circuit is in trouble</h3>
+    <p>VHF and UHF pass straight through the ionosphere instead of bending back, so they travel in nearly straight lines. Range is set by where the curve of the earth gets in the way: the <b>radio horizon</b>.</p>
+    <figure>
+      <img src="media/06_vhf_line_of_sight.gif" alt="Animation of a boat moving away from a cutter until it drops below the radio horizon and the VHF signal is lost" width="960" height="540" loading="lazy">
+      <figcaption>The signal does not follow the earth's curve. Past the horizon, the other station is in shadow.</figcaption>
+    </figure>
+    <h4>Height beats power</h4>
+    <p>The horizon for an antenna is roughly 1.23 times the square root of its height in feet, in nautical miles, and you add the two ends together. A 100 ft antenna sees about 12 nm; a small boat at 10 ft adds about 4. Because it grows with the square root, four times the height only doubles the distance. Even so, height is worth far more than power: doubling power adds 3 dB, which buys a mile or two past the horizon, while an aircraft at 5,000 ft sees nearly 90 nm.</p>
+    <figure>
+      <img src="media/07_vhf_antenna_height.gif" alt="Animation of an antenna being raised and the radio horizon moving outward" width="960" height="540" loading="lazy">
+      <figcaption>Raising the antenna pushes the horizon out, but only with the square root of height.</figcaption>
+    </figure>
+    <h4>The air bends the signal a little</h4>
+    <p>Air gets thinner with height, which curves the signal gently downward and stretches the radio horizon about 15% past what you can see. Unusual temperature and humidity layers can stretch it much farther (<b>ducting</b>) or pull it in. Ducting can carry VHF hundreds of miles, but it is patchy and unreliable, so never plan on it.</p>
+    <h4>Blockage and fading</h4>
+    <p>These frequencies barely bend around solid things. Islands, headlands and your own masts leave shadows. Over open water there is a subtler effect: the receiver hears the direct signal and a copy reflected off the sea, and the two sometimes cancel. That is why a signal to an aircraft or another ship can fade in and out as the range changes, even well inside the horizon.</p>
+    <figure>
+      <img src="media/08_vhf_uhf_terrain_shadow.gif" alt="Animation of VHF and UHF signals blocked by an island, leaving a shadow behind it" width="960" height="540" loading="lazy">
+      <figcaption>Land in the way leaves a radio shadow behind it.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/09_uhf_multipath_over_water.gif" alt="Animation of a direct signal and a sea-reflected signal combining at the receiver and fading in and out with range" width="960" height="540" loading="lazy">
+      <figcaption>Direct and reflected signals add and cancel as range or altitude changes.</figcaption>
+    </figure>
+    <div class="use">On this site: the <a href="vhf.html">VHF</a> and <a href="uhf.html">UHF</a> pages work out the radio horizon and reliable range from antenna heights and power. They assume open water, so they do not know about islands or your superstructure.</div>
+  </section>
+
+  <section class="card lesson" id="sat">
+    <h2><span class="step">7</span> SATCOM</h2>
+    <h3>A relay parked high enough to see a third of the earth</h3>
+    <p>Because UHF goes straight through the ionosphere, it can reach a satellite, and a satellite solves the horizon problem by being very high. MUOS satellites are <b>geostationary</b>: they orbit above the equator at the same rate the earth turns, about 19,300 nautical miles up, so each one stays fixed over one spot. The satellite is only a relay; it passes your signal down to a single ground station, called a Radio Access Facility (RAF), which routes the call and sends it back up.</p>
+    <figure>
+      <img src="media/12_muos_call_path.gif" alt="Animation of a call going from a cutter up to a MUOS satellite, down to one RAF ground station, and back up through a satellite to an aircraft" width="960" height="540" loading="lazy">
+      <figcaption>The call goes up to a satellite, down to one RAF (a single site with two antennas), and back up and down to the far user.</figcaption>
+    </figure>
+    <h4>Look angles</h4>
+    <p>A directional antenna has to be aimed. Two numbers describe where:</p>
+    <ul>
+      <li><b>Azimuth:</b> the compass bearing to the satellite. Bearings are true; apply magnetic variation if you are using a magnetic compass.</li>
+      <li><b>Elevation:</b> how far above the horizon to tilt, from 0° (on the horizon) to 90° (straight up).</li>
+    </ul>
+    <p>Because the satellites sit over the equator, the farther you are from the equator, or from the satellite's longitude, the lower it appears. Below about 10° of elevation the path grazes the sea and superstructure, and the link gets unreliable; below 0° the earth is in the way.</p>
+    <figure>
+      <img src="media/13_muos_look_angle_latitude.gif" alt="Animation of a cutter sailing north while the elevation angle to a geostationary satellite decreases" width="960" height="540" loading="lazy">
+      <figcaption>The farther north you sail, the lower the satellite sits in the sky.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/11_muos_constellation_coverage.gif" alt="Animation of the MUOS satellites spaced around the equator and the area each one covers" width="960" height="540" loading="lazy">
+      <figcaption>Satellites spaced around the equator overlap to cover most of the earth, except near the poles.</figcaption>
+    </figure>
+    <div class="use">On this site: the <a href="satcom.html">SATCOM page</a> gives azimuth and elevation to each satellite from your position and flags the ones that are too low or out of view.</div>
+  </section>
+
+  <section class="card lesson" id="pace">
+    <h2><span class="step">8</span> Building a PACE plan</h2>
+    <h3>Pick methods that fail for different reasons</h3>
+    <p>A PACE plan lists four ways to pass the same traffic: <b>Primary, Alternate, Contingency, Emergency</b>. The point of everything above is that each system has its own weakness, so a good plan steps down through systems that do not share one.</p>
+    <table>
+      <thead><tr><th>System</th><th>Strength</th><th>What takes it down</th></tr></thead>
+      <tbody>
+        <tr><td>SATCOM</td><td>Works anywhere in coverage, day or night</td><td>Low elevation at high latitude, blocked view, the satellite or ground network itself</td></tr>
+        <tr><td>HF</td><td>Long range with no infrastructure in between</td><td>Wrong frequency for the hour, solar flares and storms, shipboard noise</td></tr>
+        <tr><td>VHF</td><td>Simple, dependable, everyone has it</td><td>Distance beyond the horizon, land in the way</td></tr>
+        <tr><td>UHF line of sight</td><td>Reaches aircraft a long way off</td><td>Horizon for surface units, superstructure shadow</td></tr>
+      </tbody>
+    </table>
+    <p>If the primary and alternate are both satellite systems, one blocked antenna takes out both. If the contingency is HF, decide the frequencies and the shift times in advance, because the right frequency at noon is the wrong one at midnight.</p>
+    <div class="use">On this site: check each method on its own page first, then record the result on the <a href="plan.html">Comms plan</a> page and download the sheet.</div>
+  </section>
+
+  <section class="card lesson" id="terms">
+    <h2>Quick reference</h2>
+    <dl class="key">
+      <dt>dB</dt><dd>Decibel. A ratio: +3 dB is double, +10 dB is ten times.</dd>
+      <dt>SNR</dt><dd>Signal-to-noise ratio. How far the signal sits above the noise.</dd>
+      <dt>Margin</dt><dd>dB to spare above the minimum needed. Under 10 is fragile; over 20 is solid.</dd>
+      <dt>Ionosphere</dt><dd>Charged layers 60–400 km up that bend HF back to earth.</dd>
+      <dt>D / E / F2</dt><dd>The absorbing daytime layer, the short-range daytime layer, and the long-range layer.</dd>
+      <dt>Sky wave</dt><dd>A signal returned by the ionosphere.</dd>
+      <dt>Ground wave</dt><dd>A signal that follows the sea surface. Best at low HF.</dd>
+      <dt>Skip zone</dt><dd>The gap between ground-wave range and where the sky wave lands.</dd>
+      <dt>NVIS</dt><dd>Low HF sent nearly straight up to cover short ranges.</dd>
+      <dt>MUF</dt><dd>Maximum usable frequency. Above it the signal escapes to space.</dd>
+      <dt>LUF</dt><dd>Lowest usable frequency. Below it absorption and noise win.</dd>
+      <dt>FOT</dt><dd>85% of the MUF. The traditional planning frequency.</dd>
+      <dt>Radio horizon</dt><dd>How far a VHF or UHF antenna can "see", slightly beyond the visual horizon.</dd>
+      <dt>Ducting</dt><dd>Unusual air layers carrying VHF or UHF far beyond the horizon. Unreliable.</dd>
+      <dt>Azimuth</dt><dd>Compass bearing to a satellite.</dd>
+      <dt>Elevation</dt><dd>Angle above the horizon to a satellite.</dd>
+      <dt>Geostationary</dt><dd>An orbit over the equator that keeps a satellite fixed over one spot.</dd>
+      <dt>PACE</dt><dd>Primary, Alternate, Contingency, Emergency.</dd>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <p><b>About this lesson.</b> A simplified introduction written for this site, not official Coast Guard training material. Figures such as bounce distances and horizon rules of thumb are approximate.</p>
+</footer>
+<script src="js/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutter Comms Toolkit</title>
+<meta name="description" content="HF, VHF, UHF and SATCOM planning tools for USCG cutters.">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  main.home { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 1100px; }
+  a.tool { display: block; text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
+  a.tool:hover { border-color: var(--signal); transform: translateY(-2px); }
+  a.tool:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  a.tool .band { font: 600 12px var(--mono); color: var(--signal); letter-spacing: .08em; }
+  a.tool h3 { margin: 6px 0 6px; font-size: 19px; }
+  a.tool p { margin: 0; color: var(--muted); font-size: 14px; }
+  a.tool .go { display: inline-block; margin-top: 12px; font-size: 13px; color: var(--signal); }
+  .nerds { max-width: 1100px; margin: 4px auto 0; padding: 0 16px; text-align: center; font-size: 13.5px; }
+  .nerds a { color: var(--muted); text-decoration: none; border-bottom: 1px dashed var(--line); padding-bottom: 2px; }
+  .nerds a:hover { color: var(--signal); border-bottom-color: var(--signal); }
+  .nerds a:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div>
+    <h1>Cutter Comms Toolkit</h1>
+    <p>Planning aids for shipboard radio: which circuit will work, how far, and why.</p>
+  </div>
+</header>
+
+<main class="home">
+  <a class="card tool" href="hf.html">
+    <div class="band">2–30 MHz</div>
+    <h3>HF frequency guide</h3>
+    <p>Best HF frequency for a circuit right now and over the next 72 hours, from live space weather, with the reasons each frequency will or won't work.</p>
+    <span class="go">Open HF guide →</span>
+  </a>
+  <a class="card tool" href="vhf.html">
+    <div class="band">118–174 MHz</div>
+    <h3>VHF range</h3>
+    <p>How far VHF-FM will reach between your antenna and a shore tower, boat, handheld or aircraft, including today's atmospheric bending.</p>
+    <span class="go">Open VHF range →</span>
+  </a>
+  <a class="card tool" href="uhf.html">
+    <div class="band">225–400 MHz</div>
+    <h3>UHF line of sight</h3>
+    <p>Line-of-sight range for UHF air-to-surface and surface-to-surface circuits by antenna height and aircraft altitude.</p>
+    <span class="go">Open UHF LOS →</span>
+  </a>
+  <a class="card tool" href="satcom.html">
+    <div class="band">UHF SATCOM</div>
+    <h3>SATCOM antenna pointing</h3>
+    <p>Azimuth and elevation look angles from your position to each MUOS satellite for directional antennas.</p>
+    <span class="go">Open SATCOM pointing →</span>
+  </a>
+  <a class="card tool" href="plan.html">
+    <div class="band">PACE</div>
+    <h3>Communications plan</h3>
+    <p>Fill in a primary, alternate, contingency and emergency plan for each net, then download it as a spreadsheet or a printable sheet.</p>
+    <span class="go">Open comms plan →</span>
+  </a>
+  <a class="card tool" href="learn.html">
+    <div class="band">15-minute lesson</div>
+    <h3>Radio basics</h3>
+    <p>How HF, VHF, UHF and SATCOM actually get a signal from one place to another, with animations, so the numbers on the other pages make sense.</p>
+    <span class="go">Open the lesson →</span>
+  </a>
+</main>
+
+<p class="nerds"><a href="about.html">Site details for nerds →</a></p>
+
+<footer>
+  <p><b>Unofficial planning aids.</b> Not an official Coast Guard product. Everything runs in your browser; confirm predictions with a radio check and follow your communications plan and local guidance.</p>
+</footer>
+<script src="js/nav.js"></script>
+</body>
+</html>

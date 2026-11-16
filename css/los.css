@@ -1,0 +1,40 @@
+/* VHF / UHF line-of-sight pages */
+#chartWrap { position: relative; }
+#chart { width: 100%; height: auto; display: block; cursor: crosshair; }
+#chart text { fill: var(--muted); font: 14px system-ui, sans-serif; }
+.why-list { margin-top: 14px; }
+.legend .ln.sig { border-top-color: var(--signal); }
+.legend .dotmark { width: 10px; height: 10px; border-radius: 50%; background: var(--stripe); border: 2px solid #fff; vertical-align: -1px; }
+#atmInfo { font-size: 12px; text-align: right; }
+tr.f.open td { background: var(--panel-2); }
+details.explain { margin-top: 10px; font-size: 13.5px; }
+details.explain summary { cursor: pointer; color: var(--signal); font-size: 13px; }
+details.explain p { color: var(--muted); margin: 8px 0 0; }
+.best { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: stretch; }
+@media (max-width: 640px) { .best { grid-template-columns: minmax(0, 1fr); } }
+.hero.at { background: var(--well); border: 1px solid var(--line); border-left: 4px solid var(--muted); border-radius: 10px; padding: 12px 14px; }
+.hero.at.good { border-left-color: var(--good); } .hero.at.fair { border-left-color: var(--warn); }
+.hero.at.poor { border-left-color: #fb923c; } .hero.at.closed { border-left-color: var(--bad); }
+.hero.at .v { font-size: 30px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hero.at .v .pill { font-size: 14px; padding: 4px 12px; font-family: system-ui, sans-serif; font-weight: 400; }
+.hero.at .s b { color: #fff; }
+#outputs .trio { margin-top: 12px; }
+#scene { display: block; width: 100%; height: 340px; border-radius: 8px; background: #050c16; }
+.scene-cap { margin: 10px 0 6px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.scene-cap b { font-family: var(--mono); color: #fff; }
+.scene-cap span:last-child { flex: 1 1 260px; }
+
+/* Page layout: inputs on the left in pairs, each pair beside one output; the rest full width */
+main { grid-template-areas: "cutter range" "far range" "chan scene" "atm scene" "chart chart" "table table"; align-items: stretch; }
+#inputs, #outputs { display: contents; }
+#cCutter { grid-area: cutter; } #cFar { grid-area: far; } #cChan { grid-area: chan; } #cAtm { grid-area: atm; }
+#cRange { grid-area: range; } #sceneCard { grid-area: scene; } #cChart { grid-area: chart; } #cTable { grid-area: table; }
+#sceneCard { display: flex; flex-direction: column; }
+#sceneCard #scene { flex: 1 1 0; height: 0; min-height: 320px; }
+#cRange { display: flex; flex-direction: column; }
+#cRange .why-list { flex: 1; align-content: space-evenly; }
+#cChart #chartWrap { max-width: 980px; margin: 0 auto; }
+@media (max-width: 940px) {
+  main { grid-template-areas: "cutter" "far" "chan" "atm" "range" "scene" "chart" "table"; }
+  #sceneCard #scene { flex: none; height: 320px; }
+}
