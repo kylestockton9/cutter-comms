@@ -25,7 +25,7 @@ details.explain p { color: var(--muted); margin: 8px 0 0; }
 .scene-cap span:last-child { flex: 1 1 260px; }
 
 /* Page layout: inputs on the left in pairs, each pair beside one output; the rest full width */
-main { grid-template-areas: "cutter range" "far range" "chan scene" "atm scene" "chart chart" "table table"; align-items: stretch; }
+main { grid-template-areas: "cutter range" "far range" "chan scene" "atm scene" "table table" "chart chart"; align-items: stretch; }
 #inputs, #outputs { display: contents; }
 #cCutter { grid-area: cutter; } #cFar { grid-area: far; } #cChan { grid-area: chan; } #cAtm { grid-area: atm; }
 #cRange { grid-area: range; } #sceneCard { grid-area: scene; } #cChart { grid-area: chart; } #cTable { grid-area: table; }
@@ -35,6 +35,6 @@ main { grid-template-areas: "cutter range" "far range" "chan scene" "atm scene" 
 #cRange .why-list { flex: 1; align-content: space-evenly; }
 #cChart #chartWrap { max-width: 980px; margin: 0 auto; }
 @media (max-width: 940px) {
-  main { grid-template-areas: "cutter" "far" "chan" "atm" "range" "scene" "chart" "table"; }
+  main { grid-template-areas: "cutter" "far" "chan" "atm" "range" "scene" "table" "chart"; }
   #sceneCard #scene { flex: none; height: 320px; }
 }
