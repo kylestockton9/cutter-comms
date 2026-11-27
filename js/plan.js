@@ -121,7 +121,17 @@ ${mark}
   }
   $('dlCsv').addEventListener('click', () => download(fileBase() + '.csv', csv(), 'text/csv;charset=utf-8'));
   $('dlHtml').addEventListener('click', () => download(fileBase() + '.html', sheet(), 'text/html;charset=utf-8'));
+  // The desktop app has no print preview, so there it writes a PDF and opens it instead.
+  const desktop = window.ccDesktop && typeof window.ccDesktop.savePdf === 'function';
+  if (desktop) $('print').textContent = 'Save as PDF and open';
   $('print').addEventListener('click', () => {
+    if (desktop) {
+      $('saved').textContent = 'Making the PDF…';
+      window.ccDesktop.savePdf(sheet(), fileBase()).then(
+        r => { $('saved').textContent = r && r.saved ? 'PDF saved: ' + r.saved : 'PDF not saved'; },
+        () => { $('saved').textContent = 'Could not make the PDF'; });
+      return;
+    }
     const old = $('printFrame'); if (old) old.remove();
     const f = document.createElement('iframe');
     f.id = 'printFrame'; f.setAttribute('aria-hidden', 'true');
