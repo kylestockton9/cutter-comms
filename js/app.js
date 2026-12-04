@@ -23,7 +23,7 @@
   // Shore stations are the Coast Guard HF sites listed in the Navigation Center's
   // HF DSC station list; positions are approximate.
   const FAR = [
-    { id: 'other', name: 'Other cutter or station not in the list: enter the position below', power: 1000, ant: 'whip35' },
+    { id: 'other', name: 'Another cutter or unlisted station: enter position below', power: 1000, ant: 'whip35' },
     { id: 'nmn', name: 'COMMCOM Chesapeake, VA (NMN)', lat: 36.73, lon: -76.01, shore: true },
     { id: 'nmf', name: 'Boston, MA (NMF)', lat: 42.14, lon: -70.69, shore: true },
     { id: 'nma', name: 'Miami, FL (NMA)', lat: 25.62, lon: -80.38, shore: true },
@@ -199,7 +199,7 @@
     const dl = new Date(ms);
     let tz = ''; try { tz = (new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(dl).find(x => x.type === 'timeZoneName') || {}).value || ''; } catch (e) { /* no Intl */ }
     const h12 = dl.getHours() % 12 || 12, ap = dl.getHours() < 12 ? 'AM' : 'PM';
-    $('dtg').innerHTML = `<div><div class="big">${DAY[dl.getDay()]} ${dl.getDate()} ${MON[dl.getMonth()][0] + MON[dl.getMonth()].slice(1).toLowerCase()}, ${h12}:${p2(dl.getMinutes())} ${ap}</div><small>${esc(tz)} local time · ${offset ? 'forecast for ' + offset + ' h from now' : 'now'}</small></div>
+    $('dtg').innerHTML = `<div><div class="big">${DAY[dl.getDay()]} ${dl.getDate()} ${MON[dl.getMonth()][0] + MON[dl.getMonth()].slice(1).toLowerCase()}, ${h12}:${p2(dl.getMinutes())} ${ap}</div><small>${esc(tz)} local time · ${offset ? 'forecast, ' + offset + ' h out' : 'now'}</small></div>
       <div class="z"><div class="big">${zTime(ms)}</div><small>${p2(dl.getUTCDate())} ${MON[dl.getUTCMonth()]} ${dl.getUTCFullYear()} Zulu</small></div>`;
     renderSw(ms);
     const { A, B, ok } = ends(ms);
@@ -214,8 +214,8 @@
     const best = grid.slice().sort((a, b) => rank(b) - rank(a))[0];
 
     $('pathInfo').textContent = `${HF.nm(path.d)} nm · bearing ${Math.round(path.brg).toString().padStart(3, '0')}°T`;
-    if (best.rel < 0.2) $('hero').innerHTML = `<div class="k">Best frequency ${offset ? 'at ' + zTime(ms) : 'now'}</div><div class="v">No reliable frequency</div><div class="s">The prediction shows that no frequency from 2 MHz to 30 MHz gives a satisfactory circuit at this hour with this power and antenna. ${fq(best.f)} has the highest probability, ${Math.round(best.rel * 100)}%.</div>`;
-    else $('hero').innerHTML = `<div class="k">Best frequency ${offset ? 'at ' + zTime(ms) : 'now'}</div><div class="v">${fqNum(best.f)} <small>${fqUnit()}</small></div><div class="s">${pill(best.grade)} &nbsp;${Math.round(best.rel * 100)}% reliability · ${modeName(best)} · ${Math.round(best.snr)} dB SNR${sum.luf ? `<br>Usable frequencies: ${fq(sum.luf)} to ${fq(sum.huf)}` : ''}</div>`;
+    if (best.rel < 0.2) $('hero').innerHTML = `<div class="k">Best frequency ${offset ? 'at ' + zTime(ms) : 'now'}</div><div class="v">No reliable frequency</div><div class="s">Nothing from 2 to 30 MHz is predicted to close this circuit at this hour with this power and antenna. ${fq(best.f)} comes closest at ${Math.round(best.rel * 100)}%.</div>`;
+    else $('hero').innerHTML = `<div class="k">Best frequency ${offset ? 'at ' + zTime(ms) : 'now'}</div><div class="v">${fqNum(best.f)} <small>${fqUnit()}</small></div><div class="s">${pill(best.grade)} &nbsp;${Math.round(best.rel * 100)}% reliable · ${modeName(best)} · ${Math.round(best.snr)} dB SNR${sum.luf ? `<br>Usable frequencies: ${fq(sum.luf)} to ${fq(sum.huf)}` : ''}</div>`;
     const tile = (k, v, sub) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
     $('trio').innerHTML =
       tile('LUF', sum.luf ? fqNum(sum.luf) : '—', 'lowest usable, ' + fqUnit()) +
@@ -251,11 +251,11 @@
     const sky = r.m.kind !== 'GW' ? r : (r.all.filter(x => x.m.kind !== 'GW').sort((a, b) => b.rel - a.rel)[0] || null);
     let kind, text;
     const abs = x => x.L.dabs + x.L.flare + x.L.pca + x.L.aur;
-    if (r.m.kind === 'GW' && r.rel >= 0.2) { kind = 'gw'; text = 'Ground wave: the signal stays near the sea surface for the full distance. It does not use the ionosphere, so it is available day and night.'; }
-    else if (!sky || sky.pm < 0.5) { kind = 'escape'; text = `Above the MUF (${fq(sky ? sky.m.muf : sum.muf)}): the ionosphere is not dense enough to send this frequency back to the earth. The signal goes through the ionosphere into space.`; }
-    else if (sky.rel < 0.2 && abs(sky) >= 20) { kind = 'absorbed'; text = `Absorbed: the sunlit D layer absorbs approximately ${Math.round(abs(sky))} dB at this frequency. Almost no signal comes back to the earth.`; }
-    else if (sky.rel < 0.2) { kind = 'weak'; text = `The signal comes back to the earth, but it is ${Math.round(sky.req - sky.snr)} dB too weak for the receiver to read it above the noise.`; }
-    else { kind = 'ok'; text = `The ${sky.m.kind} layer refracts the signal in ${sky.m.n} hop${sky.m.n > 1 ? 's' : ''}, and the signal comes down at the other station.${abs(sky) >= 10 ? ' It loses approximately ' + Math.round(abs(sky)) + ' dB in the D layer.' : ''}`; }
+    if (r.m.kind === 'GW' && r.rel >= 0.2) { kind = 'gw'; text = "Ground wave: the signal follows the sea surface the whole way. It doesn't need the ionosphere, so it works day and night."; }
+    else if (!sky || sky.pm < 0.5) { kind = 'escape'; text = `Above the MUF (${fq(sky ? sky.m.muf : sum.muf)}): the ionosphere is too thin to bend this frequency back down, so the signal goes on out into space.`; }
+    else if (sky.rel < 0.2 && abs(sky) >= 20) { kind = 'absorbed'; text = `Absorbed: the sunlit D layer takes about ${Math.round(abs(sky))} dB out of this frequency, so almost nothing comes back down.`; }
+    else if (sky.rel < 0.2) { kind = 'weak'; text = `The signal does come back down, but it is ${Math.round(sky.req - sky.snr)} dB too weak to read over the noise at the receiver.`; }
+    else { kind = 'ok'; text = `The ${sky.m.kind} layer bends the signal back down to the other station in ${sky.m.n} hop${sky.m.n > 1 ? 's' : ''}.${abs(sky) >= 10 ? ' It loses about ' + Math.round(abs(sky)) + ' dB in the D layer on the way.' : ''}`; }
     const m = sky ? sky.m : r.m;
     $('sceneCap').innerHTML = `<b>${fq(r.f)}</b> ${pill(r.grade)} <span>${esc(text)}</span>`;
     if (window.HFScene) HFScene.update({
@@ -274,46 +274,46 @@
     t.push(tile('Kp' + (fut && !st.manOn ? ' (forecast)' : ''), s.kp.toFixed(1), s.kp >= 5 ? 'storm' : s.kp >= 4 ? 'unsettled' : 'quiet', s.kp >= 5 ? 'bad' : s.kp >= 4 ? 'warn' : 'good'));
     if (!st.manOn && sw) {
       const x = sw.xray, pr = sw.prot;
-      t.push(tile('X-ray now', xClass(x), x >= 1e-5 ? 'flare: fade in daylight' : 'no flare', x >= 1e-5 ? 'bad' : x >= 5e-6 ? 'warn' : 'good'));
+      t.push(tile('X-ray now', xClass(x), x >= 1e-5 ? 'flare: daylight fadeout' : 'no flare', x >= 1e-5 ? 'bad' : x >= 5e-6 ? 'warn' : 'good'));
       t.push(tile('Protons', pr == null ? '—' : pr < 10 ? pr.toFixed(1) : Math.round(pr), pr >= 10 ? 'polar absorption' : 'normal (pfu ≥10 MeV)', pr >= 10 ? 'bad' : 'good'));
       const sc = sw.scales && sw.scales['0'];
       if (sc) t.push(tile('NOAA scales', `R${sc.R.Scale || 0} S${sc.S.Scale || 0} G${sc.G.Scale || 0}`, 'radio · solar · geomag', (+sc.R.Scale || +sc.S.Scale || +sc.G.Scale) ? 'warn' : 'good'));
     }
     $('swTiles').innerHTML = t.join('');
     const age = sw ? Math.round((Date.now() - sw.at) / 60000) : null;
-    $('swAge').textContent = st.manOn ? 'Manual values' : sw ? (age < 2 ? 'NOAA SWPC, updated now' : `NOAA SWPC, ${age < 120 ? age + ' min' : Math.round(age / 60) + ' h'} old`) : 'No live data';
+    $('swAge').textContent = st.manOn ? 'Manual values' : sw ? (age < 2 ? 'NOAA SWPC, just updated' : `NOAA SWPC, ${age < 120 ? age + ' min' : Math.round(age / 60) + ' h'} old`) : 'No live data';
     const b = [];
-    if (!st.manOn && !sw) b.push(['bad', 'The page cannot connect to NOAA, and there is no saved data. It uses average conditions (solar flux 110, Kp 2) until the connection comes back.']);
-    else if (!st.manOn && age > 360) b.push(['', `The space weather data is ${Math.round(age / 60)} hours old. The page is possibly offline. The predictions use the last values that the page received.`]);
+    if (!st.manOn && !sw) b.push(['bad', 'Could not reach NOAA and there is no saved data. Using average conditions (solar flux 110, Kp 2) until the connection comes back.']);
+    else if (!st.manOn && age > 360) b.push(['', `Space weather data is ${Math.round(age / 60)} hours old, so the page may be offline. Predictions use the last values received.`]);
     if (!st.manOn && sw && sw.scales) {
       const d = sw.scales[String(Math.min(3, Math.max(1, Math.ceil((offset + 1) / 24))))];
-      if (d && d.R && (+d.R.MinorProb >= 30 || +d.R.MajorProb >= 10)) b.push(['', `Flare forecast for that day: ${d.R.MinorProb}% probability of R1 to R2 radio blackouts, and ${d.R.MajorProb}% probability of R3 or stronger. A flare stops the lower frequencies on the sunlit side for some minutes, or for as long as one hour. Keep a higher frequency ready.`]);
-      if (d && d.S && +d.S.Prob >= 15) b.push(['', `${d.S.Prob}% probability of a solar radiation storm that day. A storm decreases the quality of polar paths.`]);
+      if (d && d.R && (+d.R.MinorProb >= 30 || +d.R.MajorProb >= 10)) b.push(['', `Flare outlook for that day: ${d.R.MinorProb}% chance of an R1 to R2 radio blackout and ${d.R.MajorProb}% chance of R3 or stronger. A flare knocks out the lower frequencies on the sunlit side for a few minutes to an hour, so have a higher frequency ready.`]);
+      if (d && d.S && +d.S.Prob >= 15) b.push(['', `${d.S.Prob}% chance of a solar radiation storm that day, which would hurt polar paths.`]);
     }
-    if (fut && !st.manOn) b.push(['', 'Forecast time: the page uses the Kp and solar flux that NOAA predicts. It is not possible to predict flares for each hour, so the page assumes no flare.']);
+    if (fut && !st.manOn) b.push(['', "Forecast time: this uses NOAA's predicted Kp and solar flux. Flares can't be predicted hour by hour, so none is assumed."]);
     $('swBanners').innerHTML = b.map(([c, m]) => `<div class="banner ${c}">${esc(m)}</div>`).join('');
   }
 
   function drivers(path, sum, s, A, B, ms) {
     const out = [], f2 = sum.f2, pts = f2.pts, lit = pts.filter(p => p.cz > 0).length / pts.length;
-    const light = lit >= 1 ? 'fully in daylight' : lit <= 0 ? 'fully in darkness' : 'partly in daylight and partly in darkness';
+    const light = lit >= 1 ? 'entirely in daylight' : lit <= 0 ? 'entirely in darkness' : 'partly in daylight and partly in darkness';
     let a = `The path is ${light}. `;
-    if (lit >= 0.5) a += `Sunlight makes the F2 layer denser, which increases the MUF to ${fq(sum.muf)}. Sunlight also makes the D layer, which absorbs the low frequencies${sum.luf ? ` below approximately ${fq(sum.luf)}` : ''}. Use the upper part of the usable frequencies.`;
-    else a += `Without sunlight the F2 layer becomes less dense, and the MUF is now ${fq(sum.muf)}. The D layer is not there, so low frequencies have small losses. Use a lower frequency than in daylight.`;
+    if (lit >= 0.5) a += `Sunlight builds up the F2 layer, which raises the MUF to ${fq(sum.muf)}. It also creates the D layer, which absorbs the low frequencies${sum.luf ? ` below about ${fq(sum.luf)}` : ''}. Work the upper part of the usable range.`;
+    else a += `With no sunlight the F2 layer thins out, and the MUF is down to ${fq(sum.muf)}. The D layer is gone, so low frequencies get through with little loss. Work lower than you would in daylight.`;
     out.push(a);
-    if (path.d < 500) out.push(`Short range (${HF.nm(path.d)} nm): on the lower bands, the ground wave across seawater carries most of the signal. Farther than the ground-wave range, the signal must go almost vertically up and come back (NVIS). NVIS needs a frequency below approximately ${fq(f2.ctl.io.fo)} at this time and an antenna that radiates up. A vertical whip radiates almost no energy vertically.`);
-    else if (f2.n > 1) out.push(`At ${HF.nm(path.d)} nm the signal must make ${f2.n} hops off the F2 layer. Each added hop goes through the D layer two more times. Thus, in daylight, low frequencies become weak quickly as the distance increases.`);
-    if (s.ssn < 40) out.push(`Solar activity is low (flux ${Math.round(s.f107)}), so the upper HF bands are usually not available. Plan to use frequencies below approximately ${fq(Math.ceil(sum.muf))}.`);
-    else if (s.ssn > 110) out.push(`Solar activity is high (flux ${Math.round(s.f107)}). The upper HF bands stay available for a longer time and at longer ranges.`);
-    if (s.kp >= 5) out.push(`A geomagnetic storm is in progress (Kp ${s.kp.toFixed(1)}). At middle and high latitudes, the MUF will be lower than usual. There will be flutter, and strong absorption on paths near the auroral zone. Lower frequencies, and relay stations at lower latitudes, give better results.`);
-    if (s.xray >= 1e-5) out.push(`A solar flare (${xClass(s.xray)}) is in progress. The lowest frequencies have high absorption on the sunlit side of the earth. Use a higher frequency, or wait until the flare stops.`);
-    if (s.protons >= 10) out.push('A solar proton event is in progress. Paths that go across polar latitudes have very high absorption.');
+    if (path.d < 500) out.push(`Short range (${HF.nm(path.d)} nm): on the lower bands, ground wave over seawater does most of the work. Past ground-wave range the signal has to go nearly straight up and back down (NVIS). That takes a frequency below about ${fq(f2.ctl.io.fo)} right now and an antenna that radiates upward, and a vertical whip puts almost nothing straight up.`);
+    else if (f2.n > 1) out.push(`At ${HF.nm(path.d)} nm the signal needs ${f2.n} hops off the F2 layer. Every extra hop goes through the D layer two more times, so in daylight the low frequencies fade fast as distance grows.`);
+    if (s.ssn < 40) out.push(`Solar activity is low (flux ${Math.round(s.f107)}), so the upper HF bands will rarely open. Plan on staying below about ${fq(Math.ceil(sum.muf))}.`);
+    else if (s.ssn > 110) out.push(`Solar activity is high (flux ${Math.round(s.f107)}), which keeps the upper HF bands open longer and out to greater range.`);
+    if (s.kp >= 5) out.push(`A geomagnetic storm is in progress (Kp ${s.kp.toFixed(1)}). Expect a lower MUF than usual at middle and high latitudes, along with flutter and heavy absorption on paths near the auroral zone. Lower frequencies and relay stations at lower latitudes hold up better.`);
+    if (s.xray >= 1e-5) out.push(`A solar flare (${xClass(s.xray)}) is in progress. The lowest frequencies are being absorbed on the sunlit side of the earth. Move up in frequency or wait it out.`);
+    if (s.protons >= 10) out.push('A solar proton event is in progress. Paths that cross polar latitudes are being heavily absorbed.');
     for (const e of [A, B]) {
       if (!e.wx) continue;
-      if (e.wx.thunder) out.push(`${e.wx.manual ? 'Thunderstorms are selected for' : 'The forecast shows thunderstorms near'} ${e.label}. Lightning static increases the noise there. The effect is worst below 10 MHz.`);
-      if ((e.wx.precip >= 4 || e.wx.wind >= 34) && e.noise !== 'shore') out.push(e.wx.manual ? `Heavy rain or high wind is selected for ${e.label}. Precipitation static on the antenna will increase the receiver noise there.` : `There is heavy weather near ${e.label} (${Math.round(e.wx.wind)} kt wind, ${e.wx.precip.toFixed(1)} mm/h precipitation). Precipitation static will increase the receiver noise.`);
+      if (e.wx.thunder) out.push(`${e.wx.manual ? 'Thunderstorms are checked for' : 'The forecast shows thunderstorms near'} ${e.label}. Lightning static raises the noise there, mostly below 10 MHz.`);
+      if ((e.wx.precip >= 4 || e.wx.wind >= 34) && e.noise !== 'shore') out.push(e.wx.manual ? `Heavy rain or high wind is checked for ${e.label}. Expect extra receiver noise there from precipitation static on the antenna.` : `Heavy weather near ${e.label} (${Math.round(e.wx.wind)} kt wind, ${e.wx.precip.toFixed(1)} mm/h precipitation). Expect extra receiver noise from precipitation static.`);
     }
-    if (B.wxSite && !B.wx) out.push('The weather forecast for the shore station is not available for this time. The prediction does not include thunderstorm noise at that end.');
+    if (B.wxSite && !B.wx) out.push('The weather forecast for the shore station is not loaded for this time, so no thunderstorm noise is counted at that end.');
     return out;
   }
 
@@ -328,8 +328,8 @@
       if (last && last.key === key) { last.end = h.t + H; last.rel = Math.min(last.rel, pickR.rel); }
       else blocks.push({ key, start: h.t, end: h.t + H, rel: pickR ? pickR.rel : 0 });
     }
-    $('sched').innerHTML = '<li style="display:block;color:var(--muted);font-size:12px">Plan for the next 24 hours (Zulu time). Use each frequency until the time of the next change:</li>' +
-      blocks.map(b => `<li><span class="t">${b.end - b.start >= 24 * H ? 'All 24 hours' : hhZ(b.start) + '–' + hhZ(b.end)}</span><span class="f">${b.key ? fq(b.key) : '—'}</span><span>${b.key ? pill(b.rel >= 0.8 ? 'good' : b.rel >= 0.5 ? 'fair' : 'poor') : pill('closed') + ' no frequency in the HF band is reliable'}</span></li>`).join('');
+    $('sched').innerHTML = '<li style="display:block;color:var(--muted);font-size:12px">Plan for the next 24 hours (Zulu). Stay on each frequency until the next change:</li>' +
+      blocks.map(b => `<li><span class="t">${b.end - b.start >= 24 * H ? 'All 24 hours' : hhZ(b.start) + '–' + hhZ(b.end)}</span><span class="f">${b.key ? fq(b.key) : '—'}</span><span>${b.key ? pill(b.rel >= 0.8 ? 'good' : b.rel >= 0.5 ? 'fair' : 'poor') : pill('closed') + ' nothing in the HF band is reliable'}</span></li>`).join('');
   }
 
   const ICON = { good: '✓', warn: '!', bad: '✕', info: '•' };
@@ -381,7 +381,7 @@
   })();
 
   function renderMap(A, B, path) {
-    if (!window.L || !window.CC_BASEMAP) { $('map').style.display = 'none'; $('mapNote').textContent = 'The map is not available offline. Type the positions in section 2.'; $('pickA').hidden = $('pickB').hidden = true; return; }
+    if (!window.L || !window.CC_BASEMAP) { $('map').style.display = 'none'; $('mapNote').textContent = 'The map is not available offline. Type the positions in box 2.'; $('pickA').hidden = $('pickB').hidden = true; return; }
     if (!map) {
       map = L.map('map', { worldCopyJump: true, attributionControl: true, minZoom: 1, maxZoom: 8 }).setView([30, -60], 3);
       CC_BASEMAP(map);

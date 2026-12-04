@@ -174,21 +174,21 @@
     const hz1 = horizonNm(o.h1, o.k), hz2 = horizonNm(o.h2, o.k), hz = hz1 + hz2, geo = horizonNm(o.h1, 1) + horizonNm(o.h2, 1);
     const rel = maxRange(o, need), edge = maxRange(o, 0), at = margin(dist, o);
     const g = at.m >= need + 6 ? 'good' : at.m >= need ? 'fair' : at.m >= 0 ? 'poor' : 'closed';
-    const word = { good: 'Strong', fair: 'Satisfactory', poor: 'Marginal', closed: 'Out of range' }[g];
+    const word = { good: 'Solid', fair: 'Workable', poor: 'Marginal', closed: 'Out of range' }[g];
 
     $('hero').innerHTML = `<div class="k">Reliable two-way range</div><div class="v">${rel >= 500 ? '500+' : rel.toFixed(rel < 20 ? 1 : 0)} <small>nm</small></div>
-      <div class="s">The maximum distance between the two stations for communication with a margin of ${need} dB</div>`;
-    const where = dist > hz ? `${(dist - hz).toFixed(1)} nm farther than the radio horizon` : `${(hz - dist).toFixed(1)} nm inside the radio horizon`;
+      <div class="s">How far apart the two stations can be and still talk, with ${need} dB in hand</div>`;
+    const where = dist > hz ? `${(dist - hz).toFixed(1)} nm past the radio horizon` : `${(hz - dist).toFixed(1)} nm inside the radio horizon`;
     const spare = at.m - need;
     $('heroAt').className = 'hero at ' + g;
-    $('heroAt').innerHTML = `<div class="k">At the distance for the check</div><div class="v">${dist} <small>nm</small> ${pill(g, word)}</div>
-      <div class="s"><b>${at.m >= 0 ? '+' : ''}${Math.round(at.m)} dB</b> above receiver sensitivity (${spare >= 0 ? Math.round(spare) + ' dB more than the margin that you set' : Math.round(-spare) + ' dB less than the margin that you set'}) · ${where}</div>`;
+    $('heroAt').innerHTML = `<div class="k">At the distance being checked</div><div class="v">${dist} <small>nm</small> ${pill(g, word)}</div>
+      <div class="s"><b>${at.m >= 0 ? '+' : ''}${Math.round(at.m)} dB</b> above receiver sensitivity (${spare >= 0 ? Math.round(spare) + ' dB more than the margin you set' : Math.round(-spare) + ' dB short of the margin you set'}) · ${where}</div>`;
     const tile = (k, v, s) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
     $('trio').innerHTML = tile('Radio horizon', hz.toFixed(1), 'nm, both antennas') + tile('Maximum range', edge.toFixed(edge < 20 ? 1 : 0), 'nm, with no margin') + tile('Earth factor', 'k ' + a.k.toFixed(2), a.duct ? 'ducting' : (a.grad).toFixed(0) + ' N/km');
 
     // Atmosphere card
-    const srcTxt = { live: wx ? `Regional weather download, ${wx.time.slice(11)}Z` : '', loading: 'Weather download in progress…', fallback: 'Weather not available. The page uses the standard atmosphere', manual: st.atm === 'std' ? 'Standard atmosphere' : 'Manual setting' }[a.src];
-    const kindTxt = { std: 'Normal refraction', sup: 'Super-refraction: increased range', duct: 'Surface duct: ranges much farther than the horizon are possible', sub: 'Sub-refraction: decreased range' }[a.kind];
+    const srcTxt = { live: wx ? `Regional weather download, ${wx.time.slice(11)}Z` : '', loading: 'Downloading weather…', fallback: 'Weather not available, so standard atmosphere is assumed', manual: st.atm === 'std' ? 'Standard atmosphere' : 'Manual setting' }[a.src];
+    const kindTxt = { std: 'Normal refraction', sup: 'Super-refraction: increased range', duct: 'Surface duct: ranges well past the horizon are possible', sub: 'Sub-refraction: decreased range' }[a.kind];
     $('atmInfo').innerHTML = `<span class="dot ${a.kind === 'std' ? 'good' : a.kind === 'sub' ? 'bad' : 'warn'}"></span>${esc(kindTxt)} · ${esc(srcTxt)}` + (wx && a.src === 'live' ? ` · ${wx.temp.toFixed(0)}°C, ${wx.rh}% humidity` : '');
 
     $('why').innerHTML = reasons(o, a, { hz1, hz2, hz, geo, rel, edge, at, dist, need }).map(([t, s]) => `<li><span class="ic ${t}">${{ good: '✓', warn: '!', bad: '✕', info: '•' }[t]}</span><span>${esc(s)}</span></li>`).join('');
@@ -214,27 +214,27 @@
     const smax = Math.max(20, Math.ceil(hz * 2 / 5) * 5);
     $('distS').max = smax; $('distS').value = Math.min(dist, smax);
     $('sceneCap').innerHTML = `<b>${dist} nm</b> ${pill(g, word)} <span>${esc(dist > hz
-      ? `${(dist - hz).toFixed(1)} nm farther than the radio horizon. The earth blocks the direct path. Only a weak signal bends around the curve of the earth, and it loses ${Math.round(at.L.A)} dB more than the usual loss with distance.`
-      : at.L.A > 1 ? `Inside the radio horizon, but the path is very near the sea surface. The sea blocks part of the signal (${Math.round(at.L.A)} dB more loss).`
-      : 'Clear line of sight: there is only distance between the two antennas.')}</span>`;
+      ? `${(dist - hz).toFixed(1)} nm past the radio horizon. The earth is in the way, so only a weak signal bends around the curve, and it loses ${Math.round(at.L.A)} dB on top of the normal loss with distance.`
+      : at.L.A > 1 ? `Inside the radio horizon, but the path runs so close to the sea that part of the signal is blocked (${Math.round(at.L.A)} dB extra loss).`
+      : 'Clear line of sight. Nothing but distance between the two antennas.')}</span>`;
     if (window.LOSScene) LOSScene.update({ D: dist, xmax: Math.max(hz * 1.5, dist * 1.12, 10), h1: o.h1, h2: o.h2, aeKm: 6371 * o.k, grade: g, lossDb: at.L.A, hz1, hz, far: kindOf(), duct: a.duct, f: o.f });
   }
 
   function reasons(o, a, r) {
     const out = [], ft = m => Math.round(m / FT).toLocaleString();
-    out.push(['info', `The radio horizon is ${r.hz.toFixed(1)} nm. Your antenna at ${ft(o.h1)} ft has a horizon of ${r.hz1.toFixed(1)} nm, and the other antenna at ${ft(o.h2)} ft has a horizon of ${r.hz2.toFixed(1)} nm. At ${CFG.name} the signal moves in an almost straight line. Thus antenna height has a much larger effect on range than power.`]);
-    if (a.kind === 'std') out.push(['info', `The atmosphere bends the signal by a normal quantity (k = ${a.k.toFixed(2)}). This puts the radio horizon approximately ${Math.round((r.hz / r.geo - 1) * 100)}% farther than the visual horizon of ${r.geo.toFixed(1)} nm.`]);
-    if (a.kind === 'sup') out.push(['good', `Super-refraction: moist, cool air below warmer, drier air bends the signal down more than usual (k = ${a.k.toFixed(2)}). The radio horizon is now ${r.hz.toFixed(1)} nm, and the visual horizon is ${r.geo.toFixed(1)} nm. This condition can change in a few hours.`]);
-    if (a.kind === 'duct') out.push(['warn', 'Surface duct: the refractivity gradient is steep enough to hold the signal near the sea. Ranges of several times the normal horizon are possible, but they are not reliable. Distant stations on the same channel can cause interference. Do not make plans that use a duct.']);
-    if (a.kind === 'sub') out.push(['bad', `Sub-refraction: the signal bends away from the surface (k = ${a.k.toFixed(2)}). The radio horizon decreases to ${r.hz.toFixed(1)} nm. The range will be less than usual.`]);
-    if (r.dist > r.hz) out.push([r.at.m >= r.need ? 'warn' : 'bad', `${r.dist} nm is ${(r.dist - r.hz).toFixed(1)} nm farther than the radio horizon. The signal gets there only by diffraction around the curve of the earth. The diffraction loss is ${Math.round(r.at.L.A)} dB, and it increases quickly with each added mile.`]);
-    else if (r.at.L.A > 1) out.push(['warn', `${r.dist} nm is inside the radio horizon, but the path is very near the sea surface. The sea blocks part of the signal: ${Math.round(r.at.L.A)} dB more loss. A higher antenna at one end removes this loss.`]);
-    else out.push(['good', `${r.dist} nm is a clear line-of-sight path. The only loss is the free-space loss (${Math.round(r.at.L.fs)} dB).`]);
-    const weak = o.p1 <= o.p2 ? 'Your transmitter' : 'The transmitter of the other station';
-    if (o.p1 !== o.p2) out.push(['info', `${weak} (${Math.min(o.p1, o.p2)} W) sets the limit. The station with more power hears the other station less clearly than the other station hears it.`]);
+    out.push(['info', `The radio horizon is ${r.hz.toFixed(1)} nm. Your antenna at ${ft(o.h1)} ft sees out to ${r.hz1.toFixed(1)} nm, and theirs at ${ft(o.h2)} ft sees out to ${r.hz2.toFixed(1)} nm. ${CFG.name} travels in a nearly straight line, so antenna height does far more for range than power does.`]);
+    if (a.kind === 'std') out.push(['info', `The atmosphere is bending the signal a normal amount (k = ${a.k.toFixed(2)}), which pushes the radio horizon about ${Math.round((r.hz / r.geo - 1) * 100)}% past the visual horizon of ${r.geo.toFixed(1)} nm.`]);
+    if (a.kind === 'sup') out.push(['good', `Super-refraction: moist, cool air under warmer, drier air is bending the signal down more than usual (k = ${a.k.toFixed(2)}). The radio horizon is out to ${r.hz.toFixed(1)} nm, against a visual horizon of ${r.geo.toFixed(1)} nm. This can change within a few hours.`]);
+    if (a.kind === 'duct') out.push(['warn', "Surface duct: the refractivity gradient is steep enough to trap the signal against the sea. Ranges several times the normal horizon are possible but patchy, and distant stations on the same channel may interfere. Don't plan on it."]);
+    if (a.kind === 'sub') out.push(['bad', `Sub-refraction: the signal is bending away from the surface (k = ${a.k.toFixed(2)}), which pulls the radio horizon in to ${r.hz.toFixed(1)} nm. Expect less range than usual.`]);
+    if (r.dist > r.hz) out.push([r.at.m >= r.need ? 'warn' : 'bad', `${r.dist} nm is ${(r.dist - r.hz).toFixed(1)} nm past the radio horizon. The signal only gets there by diffracting around the curve of the earth. That costs ${Math.round(r.at.L.A)} dB here and climbs fast with every extra mile.`]);
+    else if (r.at.L.A > 1) out.push(['warn', `${r.dist} nm is inside the radio horizon, but the path runs close enough to the sea surface that part of the signal is blocked, for ${Math.round(r.at.L.A)} dB of extra loss. A higher antenna at either end clears it.`]);
+    else out.push(['good', `${r.dist} nm is a clear line-of-sight path with only free-space loss (${Math.round(r.at.L.fs)} dB).`]);
+    const weak = o.p1 <= o.p2 ? 'Your transmitter' : 'Their transmitter';
+    if (o.p1 !== o.p2) out.push(['info', `${weak} (${Math.min(o.p1, o.p2)} W) is the limit. The stronger station will be heard better than it hears.`]);
     const o2 = Object.assign({}, o, { p1: o.p1 * 2, p2: o.p2 * 2 }), o3 = Object.assign({}, o, { h1: o.h1 * 2 });
-    out.push(['info', `If you double the power at the two ends, the range increases by approximately ${(maxRange(o2, r.need) - r.rel).toFixed(1)} nm. If you double your antenna height, the range increases by approximately ${(maxRange(o3, r.need) - r.rel).toFixed(1)} nm.`]);
-    if (o.h2 > 150) out.push(['info', 'With an aircraft, the direct signal and its reflection from the sea add together. The signal strength will increase and decrease as the range or altitude changes, also at distances much less than the predicted range.']);
+    out.push(['info', `Doubling the power at both ends would add about ${(maxRange(o2, r.need) - r.rel).toFixed(1)} nm. Doubling your antenna height would add about ${(maxRange(o3, r.need) - r.rel).toFixed(1)} nm.`]);
+    if (o.h2 > 150) out.push(['info', 'With an aircraft, the direct signal and its reflection off the sea combine, so expect the signal to fade in and out as range or altitude changes, even well inside the predicted range.']);
     out.push(['info', CFG.note]);
     return out;
   }

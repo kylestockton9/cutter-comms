@@ -19,7 +19,7 @@
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       try { localStorage.setItem(KEY, JSON.stringify(plan)); $('saved').textContent = 'Saved in this browser'; }
-      catch (e) { $('saved').textContent = 'The browser cannot save the plan'; }
+      catch (e) { $('saved').textContent = 'Could not save in this browser'; }
     }, 250);
   }
 
@@ -34,7 +34,7 @@
   $('rows').addEventListener('click', e => {
     const b = e.target.closest('[data-del]'); if (!b) return;
     const r = plan.rows[+b.dataset.del];
-    if (COLS.some(c => r[c].trim()) && !confirm('Remove this row and its text?')) return;
+    if (COLS.some(c => r[c].trim()) && !confirm('Remove this row and everything typed in it?')) return;
     plan.rows.splice(+b.dataset.del, 1); if (!plan.rows.length) plan.rows.push(blank());
     renderRows(); save();
   });
@@ -50,7 +50,7 @@
     renderRows(); save();
   });
   $('clear').addEventListener('click', () => {
-    if (!confirm('Erase the full plan? You cannot get it back.')) return;
+    if (!confirm("Clear the whole plan? This can't be undone.")) return;
     plan = { meta: {}, rows: Array.from({ length: 6 }, blank) }; renderRows(); renderMeta(); save();
   });
 
@@ -121,15 +121,15 @@ ${mark}
   }
   $('dlCsv').addEventListener('click', () => download(fileBase() + '.csv', csv(), 'text/csv;charset=utf-8'));
   $('dlHtml').addEventListener('click', () => download(fileBase() + '.html', sheet(), 'text/html;charset=utf-8'));
-  // The desktop app has no print preview. It writes a PDF and opens it.
+  // The desktop app has no print preview, so it writes a PDF and opens that.
   const desktop = window.ccDesktop && typeof window.ccDesktop.savePdf === 'function';
   if (desktop) $('print').textContent = 'Save as a PDF and open it';
   $('print').addEventListener('click', () => {
     if (desktop) {
-      $('saved').textContent = 'PDF in work…';
+      $('saved').textContent = 'Making the PDF…';
       window.ccDesktop.savePdf(sheet(), fileBase()).then(
         r => { $('saved').textContent = r && r.saved ? 'PDF saved: ' + r.saved : 'PDF not saved'; },
-        () => { $('saved').textContent = 'The app cannot make the PDF'; });
+        () => { $('saved').textContent = 'Could not make the PDF'; });
       return;
     }
     const old = $('printFrame'); if (old) old.remove();

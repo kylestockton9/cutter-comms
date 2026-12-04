@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Communications Plan (PACE)</title>
-<meta name="description" content="Write a PACE communications plan and download it as a spreadsheet or a printable sheet.">
-<link rel="stylesheet" href="css/site.css?v=20261203a">
+<meta name="description" content="Fill in a PACE communications plan and download it as a spreadsheet or a printable sheet.">
+<link rel="stylesheet" href="css/site.css?v=20261203b">
 <style>
   main.plan { grid-template-columns: minmax(0, 1fr); max-width: 1280px; }
   .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; }
@@ -31,7 +31,7 @@
   <div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
   <div>
     <h1>Communications Plan</h1>
-    <p>Make a PACE plan (primary, alternate, contingency, emergency) and download it as a sheet.</p>
+    <p>Build a PACE plan (primary, alternate, contingency, emergency) and download it as a sheet.</p>
   </div>
 </header>
 
@@ -46,7 +46,7 @@
       <div><label for="m_by">Prepared by</label><input id="m_by" data-meta="by" autocomplete="off"></div>
       <div><label for="m_mark">Marking (printed at the top and the bottom)</label><input id="m_mark" data-meta="mark" autocomplete="off"></div>
     </div>
-    <div class="banner">This page is on an unclassified system. The page saves your text only in this browser and does not send it to any location. Do not enter classified information. Handle the downloaded sheet in accordance with its content.</div>
+    <div class="banner">This page is on an unclassified system. What you type is saved in this browser only and is not sent anywhere. Do not enter classified information, and handle the downloaded sheet according to what is on it.</div>
   </div>
 
   <div class="card">
@@ -56,10 +56,10 @@
         <colgroup><col style="width:15%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:13%"><col style="width:42px"></colgroup>
         <thead><tr>
           <th>Net or purpose</th>
-          <th class="p"><span class="ltr">P</span>Primary<small>The best method for normal use</small></th>
-          <th class="a"><span class="ltr">A</span>Alternate<small>Almost as good, and in regular use</small></th>
-          <th class="c"><span class="ltr">C</span>Contingency<small>Slower or less easy to use</small></th>
-          <th class="e"><span class="ltr">E</span>Emergency<small>The last method to use</small></th>
+          <th class="p"><span class="ltr">P</span>Primary<small>Best method, used day to day</small></th>
+          <th class="a"><span class="ltr">A</span>Alternate<small>Nearly as good, also used routinely</small></th>
+          <th class="c"><span class="ltr">C</span>Contingency<small>Slower or less convenient</small></th>
+          <th class="e"><span class="ltr">E</span>Emergency<small>Last resort</small></th>
           <th>Remarks</th><th></th>
         </tr></thead>
         <tbody id="rows"></tbody>
@@ -68,16 +68,16 @@
     <div class="btns">
       <button class="btn" id="add" type="button">+ Add a row</button>
       <button class="btn" id="common" type="button">Add common net names</button>
-      <button class="btn danger" id="clear" type="button">Erase the full plan</button>
+      <button class="btn danger" id="clear" type="button">Clear the plan</button>
       <span id="saved"></span>
     </div>
-    <p class="hint">In each cell, write the system, the frequency or channel, and the data that the operator needs. Examples: "HF voice, 8291 kHz USB" or "VHF Ch 21A". Use a different system for each step down. Then one failure cannot stop two methods.</p>
+    <p class="hint">In each cell put the system, the frequency or channel, and anything else the operator needs, such as "HF voice, 8291 kHz USB" or "VHF Ch 21A". Use a different system at each step down so one failure can't take out two methods.</p>
   </div>
 
   <div class="card">
     <h2><span class="step">3</span> Instructions</h2>
     <div class="meta" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))">
-      <div><label for="n_lost">Lost-comms procedure</label><textarea id="n_lost" data-meta="lost" placeholder="When to go down the PACE plan, how long to wait, and where to meet on the next method"></textarea></div>
+      <div><label for="n_lost">Lost-comms procedure</label><textarea id="n_lost" data-meta="lost" placeholder="When to drop to the next method, how long to wait, and where to meet up"></textarea></div>
       <div><label for="n_notes">Schedules and notes</label><textarea id="n_notes" data-meta="notes" placeholder="Radio check times, report schedule, call signs, authentication reference"></textarea></div>
     </div>
   </div>
@@ -89,15 +89,15 @@
       <button class="btn primary" id="dlCsv" type="button">Download spreadsheet (.csv)</button>
       <button class="btn" id="print" type="button">Print or save as a PDF</button>
     </div>
-    <p class="hint">The printable sheet opens in any browser. A typical plan prints on one landscape page. The spreadsheet opens in Excel.</p>
+    <p class="hint">The printable sheet opens in any browser, and a typical plan fits on one landscape page. The spreadsheet opens in Excel.</p>
   </div>
 </main>
 
 <footer>
-  <p><b>About this tool.</b> This is an empty form for a PACE plan. It is not an official Coast Guard product or format. Before you put a method in the plan, use the HF, VHF and UHF pages to make sure that the method has sufficient range.</p>
+  <p><b>About this page.</b> A blank form for laying out a PACE plan. It is not an official Coast Guard form or format. Before a method goes in the plan, run it through the HF, VHF or UHF page to see that it will actually reach.</p>
 </footer>
 
-<script src="js/plan.js?v=20261203a"></script>
-<script src="js/nav.js?v=20261203a"></script>
+<script src="js/plan.js?v=20261203b"></script>
+<script src="js/nav.js?v=20261203b"></script>
 </body>
 </html>

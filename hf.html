@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HF Frequency Guide for Cutters</title>
 <meta name="description" content="HF frequency prediction for USCG cutters. The tool uses live space weather data and local weather, and gives the reason for each result.">
-<link rel="stylesheet" href="vendor/leaflet.min.css?v=20261203a">
+<link rel="stylesheet" href="vendor/leaflet.min.css?v=20261203b">
 <style>
   :root {
     --bg: #07111f; --panel: #0d1b2e; --panel-2: #12243c; --line: #1e3654; --well: #0a1626;
@@ -171,7 +171,7 @@
   <div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
   <div>
     <h1>HF Frequency Guide</h1>
-    <p>This guide shows which HF frequency is satisfactory, at which time, and the reason. It uses live space weather data and local weather.</p>
+    <p>Which HF frequency will work, when, and why, based on live space weather and the weather at each end.</p>
   </div>
 </header>
 
@@ -187,7 +187,7 @@
       </div>
       <label for="nz">Receiver noise on your ship</label>
       <select id="nz"></select>
-      <p class="hint">The presets are typical values. They are not a record of the equipment on a specific ship. Set the power and the antenna to agree with your equipment.</p>
+      <p class="hint">The presets are typical values, not what is actually installed on any particular cutter. Set the power and antenna to match your own gear.</p>
     </div>
 
     <div class="card" id="cCircuit">
@@ -199,8 +199,8 @@
       </div>
       <div class="wx">
         <span class="wxh">Weather at your position now</span>
-        <label class="check"><input type="checkbox" id="tsA"> Thunderstorms are in the area</label>
-        <label class="check"><input type="checkbox" id="hvA"> Heavy rain, or wind of more than 34 knots</label>
+        <label class="check"><input type="checkbox" id="tsA"> Thunderstorms in the area</label>
+        <label class="check"><input type="checkbox" id="hvA"> Heavy rain, or wind over 34 knots</label>
       </div>
       <div class="sub">
         <b>The other station</b>
@@ -211,22 +211,22 @@
           <div><label for="lonB">Longitude</label><input id="lonB" autocomplete="off"></div>
         </div>
         <div class="row">
-          <div><label for="pwrB">Power of the other station (W)</label><input id="pwrB" type="number" min="1" max="20000"></div>
-          <div><label for="antB">Antenna of the other station</label><select id="antB"></select></div>
+          <div><label for="pwrB">Their power (W)</label><input id="pwrB" type="number" min="1" max="20000"></div>
+          <div><label for="antB">Their antenna</label><select id="antB"></select></div>
         </div>
       </div>
       <div class="wx" id="wxBman">
         <span class="wxh">Weather at the other station, if you know it</span>
-        <label class="check"><input type="checkbox" id="tsB"> Thunderstorms are in the area</label>
-        <label class="check"><input type="checkbox" id="hvB"> Heavy rain, or wind of more than 34 knots</label>
+        <label class="check"><input type="checkbox" id="tsB"> Thunderstorms in the area</label>
+        <label class="check"><input type="checkbox" id="hvB"> Heavy rain, or wind over 34 knots</label>
       </div>
-      <p class="hint" id="wxBauto" hidden>The page gets the weather at this shore station automatically. The position of the station is fixed and public. Thus the request does not show your position.</p>
+      <p class="hint" id="wxBauto" hidden>Weather for this shore station is looked up automatically. The station's position is fixed and public, so the lookup gives away nothing about where you are.</p>
       <p class="hint">Use decimal degrees, or degrees and minutes with N, S, E or W. The station positions are approximate.</p>
       <details class="explain">
-        <summary>Why you select the weather yourself</summary>
-        <p>Weather changes only one thing on this page: the quantity of noise at the receiver. Lightning causes static, which is worst on the lower frequencies. Heavy rain or spray on the antenna causes a constant hiss. When you select a box, the page adds that noise to the prediction for that end of the circuit.</p>
-        <p>A weather service can supply this data, but the page must send your position to the service to get it. The page does not do this. Your position, and the position of a different cutter, stay in this browser. The page gets the weather only for the fixed Coast Guard shore stations in the list, because their positions are public.</p>
-        <p>The boxes show the conditions now. The page applies them to each hour of the forecast. If you do not select a box, the page assumes good weather.</p>
+        <summary>Why you enter the weather yourself</summary>
+        <p>The only thing weather changes on this page is how much noise the receiver hears. Lightning puts static on the lower frequencies, and heavy rain or spray on the antenna adds a steady hiss. Checking a box adds that noise to the prediction for that end of the circuit.</p>
+        <p>A weather service could supply this, but only if the page sent it your position. The page doesn't do that. Your position, and the position of any other cutter, stays in this browser. Weather is looked up only for the fixed Coast Guard shore stations in the list, since their locations are already public.</p>
+        <p>The boxes describe conditions right now, and the page carries them through every hour of the forecast. Leave them unchecked and the page assumes fair weather.</p>
       </details>
     </div>
 
@@ -234,7 +234,7 @@
       <h2><span class="step">3</span> Mode</h2>
       <label for="mode">Type of transmission</label>
       <select id="mode"></select>
-      <p class="hint">The page always examines the full HF band, 2 MHz to 30 MHz.</p>
+      <p class="hint">The whole HF band, 2 to 30 MHz, is checked every time.</p>
     </div>
 
   </section>
@@ -245,14 +245,14 @@
       <div class="tiles" id="swTiles"></div>
       <div id="swBanners"></div>
       <details class="explain">
-        <summary>The meaning of these numbers</summary>
+        <summary>What these numbers mean</summary>
         <dl>
-          <dt>Solar flux</dt><dd>The strength of the radio energy from the sun at a wavelength of 10.7 cm. It is an indication of the ultraviolet energy that makes the ionosphere. A value near 70 is a quiet sun. A value from 100 to 150 is moderate. A value of 200 or more is very active. A higher flux keeps higher frequencies usable. The 90-day mean is more important than the value for today, because the ionosphere changes slowly.</dd>
-          <dt>Sunspot no.</dt><dd>The same data on the sunspot scale that the prediction maps use. Zero is solar minimum. A value from 100 to 150 is a strong maximum. "Effective" means that the number agrees with the measurements that ionosphere sounders around the world make today.</dd>
-          <dt>Kp</dt><dd>The level of disturbance of the magnetic field of the earth, from 0 (calm) to 9 (extreme storm). Less than 4 is quiet. At 5 and above, a geomagnetic storm decreases the usable frequencies and increases absorption. The effect is largest at high latitudes.</dd>
-          <dt>X-ray now</dt><dd>The X-ray output of the sun now. The grades are A, B, C, M and X. Each grade is ten times stronger than the grade before it. A, B and C are the usual background. M or X is a flare. A flare stops the lower HF frequencies on the sunlit side of the earth for some minutes, or for as long as one hour.</dd>
-          <dt>Protons</dt><dd>High-energy particles that come from the sun. Less than 10 is normal. More than 10 is a radiation storm. A radiation storm absorbs HF on paths that go across the polar regions, sometimes for days.</dd>
-          <dt>NOAA scales</dt><dd>The NOAA summary of the same three hazards, on a scale from 0 to 5. R is for radio blackouts from flares. S is for solar radiation storms. G is for geomagnetic storms. Three zeros show that conditions are normal.</dd>
+          <dt>Solar flux</dt><dd>How strong the sun's radio output is at a 10.7 cm wavelength. It tracks the ultraviolet that builds the ionosphere. Around 70 is a quiet sun, 100 to 150 is moderate, and 200 or more is very active. Higher flux keeps higher frequencies usable. The 90-day mean matters more than today's number because the ionosphere is slow to respond.</dd>
+          <dt>Sunspot no.</dt><dd>The same information on the sunspot scale the prediction maps are built on. Zero is solar minimum and 100 to 150 is a strong maximum. "Effective" means the number has been adjusted to match what ionosphere sounders around the world are measuring today.</dd>
+          <dt>Kp</dt><dd>How disturbed the earth's magnetic field is, from 0 (calm) to 9 (extreme storm). Under 4 is quiet. At 5 and up, a geomagnetic storm lowers the usable frequencies and adds absorption, mostly at high latitudes.</dd>
+          <dt>X-ray now</dt><dd>The sun's X-ray output right now, graded A, B, C, M and X. Each grade is ten times stronger than the one before. A, B and C are normal background. M or X means a flare, which knocks out the lower HF frequencies on the sunlit side of the earth for anywhere from a few minutes to an hour.</dd>
+          <dt>Protons</dt><dd>High-energy particles arriving from the sun. Under 10 is normal. Over 10 is a radiation storm, which absorbs HF on paths that cross the polar regions, sometimes for days.</dd>
+          <dt>NOAA scales</dt><dd>NOAA's 0-to-5 rating of the same three hazards: R for radio blackouts from flares, S for solar radiation storms, G for geomagnetic storms. Three zeros means nothing unusual is going on.</dd>
         </dl>
       </details>
       <div id="manual">
@@ -265,34 +265,34 @@
         <div class="hero" id="hero"></div>
         <div class="trio" id="trio"></div>
       </div>
-      <p class="hint"><b>Best frequency</b> is the frequency with the highest probability of a satisfactory circuit this hour, with your power, antenna and noise. <b>MUF</b> is the highest frequency that the ionosphere sends back to the earth on a typical day. <b>FOT</b> is the usual planning frequency, 85% of the MUF. <b>LUF</b> is the lowest frequency that is stronger than the absorption and the noise.</p>
+      <p class="hint"><b>Best frequency</b> is the one most likely to get through this hour with your power, antenna and noise. <b>MUF</b> is the highest frequency the ionosphere will send back down on a typical day. <b>FOT</b> is the usual planning frequency, 85% of the MUF. <b>LUF</b> is the lowest frequency that still gets through the absorption and noise.</p>
       <div class="why" id="drivers"></div>
       <ul class="sched" id="sched"></ul>
     </div>
 
     <div class="card" id="sceneCard">
-      <h2>What the signal does <span class="right">Move the sliders to see a different time or frequency</span></h2>
+      <h2>What the signal is doing <span class="right">Move the sliders to try another time or frequency</span></h2>
       <div class="when" id="dtg"></div>
       <canvas id="scene" role="img" aria-label="Animated side view of the radio signal between the two stations through the ionosphere"></canvas>
       <p class="scene-cap" id="sceneCap"></p>
       <div class="ctl">
         <div>
-          <label for="off">Time: from now to 72 hours from now</label>
+          <label for="off">Time: now to 72 hours out</label>
           <input id="off" type="range" min="0" max="72" step="1" value="0">
           <div class="btns"><button class="btn" id="now" type="button">Now</button><button class="btn" data-add="6" type="button">+6 h</button><button class="btn" data-add="12" type="button">+12 h</button><button class="btn" data-add="24" type="button">+24 h</button></div>
         </div>
         <div>
-          <label for="sceneF">Frequency: 2 MHz to 30 MHz</label>
+          <label for="sceneF">Frequency: 2 to 30 MHz</label>
           <input id="sceneF" type="range" min="2" max="30" step="0.5" value="8">
-          <div class="btns"><button class="btn" id="sceneBest" type="button" hidden>Go back to the best frequency</button></div>
+          <div class="btns"><button class="btn" id="sceneBest" type="button" hidden>Back to best frequency</button></div>
         </div>
       </div>
     </div>
 
     <div class="card" id="cTable">
-      <h2>Results for each frequency <span class="right">Select a row to see the reasons <span class="seg" role="group" aria-label="Frequency units"><button type="button" data-unit="khz">kHz</button><button type="button" data-unit="mhz">MHz</button></span></span></h2>
+      <h2>Frequency by frequency <span class="right">Select a row to see the reasons <span class="seg" role="group" aria-label="Frequency units"><button type="button" data-unit="khz">kHz</button><button type="button" data-unit="mhz">MHz</button></span></span></h2>
       <table>
-        <thead><tr><th>Frequency</th><th>Forecast</th><th class="hide-sm">Reliability</th><th>SNR</th><th class="hide-sm">Path</th><th></th></tr></thead>
+        <thead><tr><th>Frequency</th><th>Outlook</th><th class="hide-sm">Reliability</th><th>SNR</th><th class="hide-sm">Path</th><th></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -301,15 +301,15 @@
       <h2>Next 24 hours, 2–30 MHz <span class="right">Select a column to go to that hour</span></h2>
       <div id="heatWrap"><svg id="heat" viewBox="0 0 760 330" role="img" aria-label="Circuit reliability by frequency and hour"></svg><div id="tip"></div></div>
       <div class="legend">
-        <span>Probability of a satisfactory circuit:</span>
-        <span><i style="background:var(--r0)"></i>less than 20%</span><span><i style="background:var(--r1)"></i>20–50%</span>
+        <span>Chance the circuit works:</span>
+        <span><i style="background:var(--r0)"></i>under 20%</span><span><i style="background:var(--r1)"></i>20–50%</span>
         <span><i style="background:var(--r2)"></i>50–80%</span><span><i style="background:var(--r3)"></i>80% or more</span>
         <span><i class="ln"></i>MUF</span>
       </div>
     </div>
 
     <div class="card" id="cMap">
-      <h2>Path map <span class="right"><button class="btn" id="pickA" type="button" aria-pressed="true">A click sets your position</button> <button class="btn" id="pickB" type="button" aria-pressed="false">A click sets the other station</button></span></h2>
+      <h2>Path map <span class="right"><button class="btn" id="pickA" type="button" aria-pressed="true">Click sets your position</button> <button class="btn" id="pickB" type="button" aria-pressed="false">Click sets the other station</button></span></h2>
       <div id="map"></div>
       <p class="hint" id="mapNote">The dark area is night. The line is the great-circle path of the signal.</p>
     </div>
@@ -317,16 +317,16 @@
 </main>
 
 <footer>
-  <p><b>About this tool.</b> This is a planning aid. It is not VOACAP and it is not an official Coast Guard product. The F2 layer data comes from the CCIR numerical maps of foF2 and M(3000)F2, the same maps that VOACAP and IRI use, with the IGRF-14 magnetic field. The MUF comes from ITU-R P.533 and the E layer from ITU-R P.1239. The ground wave comes from a spherical-earth calculation for seawater. The absorption, the antenna patterns and the atmospheric noise are simpler approximations. In a comparison with live ionosonde measurements, foF2 was within approximately 15%. That is the usual daily variation around the monthly median. The tool does not include sporadic-E, multipath or interference from other stations. Always do a radio check or an ALE sounding, and obey your communications plan.</p>
-  <p><b>Live data.</b> The NOAA Space Weather Prediction Center supplies the solar flux, the Kp index (measured values and a 3-day forecast), the GOES X-ray and proton flux, and the NOAA scales. The effective sunspot number comes from prop.kc2g.com, which calculates it from the ionosonde measurements of today. The weather at your position is only what you select. The page does not get it from a service. The thunderstorm forecast for a listed shore station comes from Open-Meteo, and the request uses only the public position of that station. All calculations occur in your browser. The page keeps the last good data for use offline.</p>
+  <p><b>About this tool.</b> A planning aid. It is not VOACAP and not an official Coast Guard product. The F2 layer comes from the CCIR numerical maps of foF2 and M(3000)F2 (the same maps VOACAP and IRI use) with the IGRF-14 magnetic field. The MUF follows ITU-R P.533, the E layer follows ITU-R P.1239, and ground wave comes from a spherical-earth calculation over seawater. Absorption, antenna patterns and atmospheric noise are rougher approximations. Checked against live ionosonde soundings, foF2 came out within about 15%, which is the normal day-to-day spread around the monthly median. Sporadic-E, multipath and interference from other stations are not modeled. Always back it up with a radio check or an ALE sounding, and follow your comms plan.</p>
+  <p><b>Live data.</b> Solar flux, Kp (observed plus a 3-day forecast), GOES X-ray and proton flux, and the NOAA scales come from the NOAA Space Weather Prediction Center. The effective sunspot number comes from prop.kc2g.com, which fits it to today's ionosonde soundings. Weather at your own position is whatever you check off, and is never looked up. The thunderstorm forecast for a listed shore station comes from Open-Meteo, using only that station's public position. Everything is calculated in your browser, and the last good data is kept so the page still works offline.</p>
 </footer>
 
-<script src="vendor/leaflet.min.js?v=20261203a"></script>
-<script src="js/land.js?v=20261203a"></script>
-<script src="js/refdata.js?v=20261203a"></script>
-<script src="js/engine.js?v=20261203a"></script>
-<script src="js/hf-scene.js?v=20261203a"></script>
-<script src="js/app.js?v=20261203a"></script>
-<script src="js/nav.js?v=20261203a"></script>
+<script src="vendor/leaflet.min.js?v=20261203b"></script>
+<script src="js/land.js?v=20261203b"></script>
+<script src="js/refdata.js?v=20261203b"></script>
+<script src="js/engine.js?v=20261203b"></script>
+<script src="js/hf-scene.js?v=20261203b"></script>
+<script src="js/app.js?v=20261203b"></script>
+<script src="js/nav.js?v=20261203b"></script>
 </body>
 </html>

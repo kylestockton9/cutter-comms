@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SATCOM Antenna Pointing Calculator</title>
 <meta name="description" content="Azimuth and elevation look angles from your position to the MUOS satellites.">
-<link rel="stylesheet" href="vendor/leaflet.min.css?v=20261203a">
+<link rel="stylesheet" href="vendor/leaflet.min.css?v=20261203b">
 <style>
   :root {
     --bg: #07111f; --panel: #0d1b2e; --panel-2: #12243c; --line: #1e3654;
@@ -159,12 +159,12 @@
           <select id="varDir" aria-label="Variation direction"><option>W</option><option>E</option></select>
         </div>
       </div>
-      <p class="hint">Enter decimal degrees (36.853, -75.5), degrees and decimal minutes (36 51.2 N), or degrees, minutes and seconds. As an alternative, click the map to set a pin.</p>
+      <p class="hint">Enter decimal degrees (36.853, -75.5), degrees and decimal minutes (36 51.2 N), or degrees, minutes and seconds. You can also click the map to drop a pin.</p>
     </section>
   </div>
 
   <section class="card" id="mapCard">
-    <h2>Set a pin on the map</h2>
+    <h2>Drop a pin</h2>
     <div class="mapwrap"><div id="map"></div></div>
   </section>
 
@@ -189,13 +189,13 @@
 </main>
 
 <footer>
-  Unofficial planning aid. The U.S. Coast Guard and the U.S. Space Force have no connection with this tool and did not approve it.
-  The tool uses nominal geostationary slots from public reports and a spherical-earth model. MUOS satellites have orbits with a small
-  inclination, so the true look angles change a few degrees during the day. Compare the results with current SATCOM instructions. All calculations occur in your browser. The page does not transmit your position.
+  Unofficial planning aid, not affiliated with or endorsed by the U.S. Coast Guard or U.S. Space Force.
+  It uses publicly reported nominal geostationary slots and a spherical-earth model. MUOS satellites fly slightly inclined
+  orbits, so the real look angles drift a few degrees over the day. Check against current SATCOM guidance. Everything is calculated in your browser, and your position is never transmitted.
 </footer>
 
-<script src="vendor/leaflet.min.js?v=20261203a"></script>
-<script src="js/land.js?v=20261203a"></script>
+<script src="vendor/leaflet.min.js?v=20261203b"></script>
+<script src="js/land.js?v=20261203b"></script>
 <script>
 (() => {
   'use strict';
@@ -274,7 +274,7 @@
     echo.className = 'echo' + (Number.isNaN(v) ? ' err' : '');
     if (v === null) { echo.textContent = ''; return; }
     if (Number.isNaN(v)) { echo.textContent = 'Enter a longitude such as 105 W or -105'; return; }
-    echo.textContent = `The geostationary slot at ${fmtLon(v)} is in use`;
+    echo.textContent = `Using the geostationary slot at ${fmtLon(v)}`;
     state.satId = 'custom'; state.satLon = v; update();
   });
 
@@ -290,7 +290,7 @@
     const echo = $(id + 'Echo'), bad = Number.isNaN(v);
     $(id).classList.toggle('invalid', bad);
     echo.className = 'echo' + (bad ? ' err' : '');
-    echo.textContent = v === null ? '' : bad ? (isLat ? 'This latitude is not valid' : 'This longitude is not valid')
+    echo.textContent = v === null ? '' : bad ? (isLat ? 'Not a valid latitude' : 'Not a valid longitude')
       : `${Math.abs(v).toFixed(4)}° ${isLat ? (v < 0 ? 'S' : 'N') : (v < 0 ? 'W' : 'E')}`;
   }
   function setPos(lat, lon, pan) {
@@ -324,7 +324,7 @@
     pin.on('dragend', () => { const p = pin.getLatLng(); setPos(p.lat, p.lng); });
     map.on('click', e => setPos(e.latlng.lat, e.latlng.lng));
   } else {
-    $('map').innerHTML = '<p class="hint" style="padding:16px">The map is not available. The page is possibly offline. Enter your position manually. The calculator continues to operate.</p>';
+    $('map').innerHTML = '<p class="hint" style="padding:16px">The map did not load, probably because you are offline. Type your position in and the calculator still works.</p>';
   }
 
   function footprint(satLon) {
@@ -388,8 +388,8 @@
 
     const st = $('status');
     st.className = 'status ' + elClass(sol.el);
-    st.textContent = !vis ? `No line of sight. ${state.satLabel} (${fmtLon(state.satLon)}) is below your horizon. Select a different satellite.`
-      : sol.el < 10 ? 'Marginal look angle. The superstructure, terrain and multipath from the sea surface can block the signal.'
+    st.textContent = !vis ? `No line of sight. ${state.satLabel} (${fmtLon(state.satLon)}) is below your horizon. Pick another satellite.`
+      : sol.el < 10 ? 'Marginal look angle. Expect blockage from superstructure and terrain, and fading off the sea surface.'
       : 'Clear look angle. Point the antenna to the azimuth and elevation shown above.';
     $('dSat').textContent = `${state.satLabel} @ ${fmtLon(state.satLon)}`;
     $('dPos').textContent = `${fmtDDM(state.lat, true)}, ${fmtDDM(state.lon, false)}`;
@@ -616,6 +616,6 @@
   window.__muos = { look, parseCoord };
 })();
 </script>
-<script src="js/nav.js?v=20261203a"></script>
+<script src="js/nav.js?v=20261203b"></script>
 </body>
 </html>
