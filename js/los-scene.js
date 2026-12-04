@@ -135,7 +135,7 @@
       for (let i = 0; i <= 60; i++) { const x = xk * i / 60; ctx.lineTo(X(x), Y(surf(x)) - 16); }
       for (let i = 60; i >= 0; i--) { const x = xk * i / 60; ctx.lineTo(X(x), Y(surf(x))); }
       ctx.closePath(); ctx.fillStyle = 'rgba(251,191,36,.16)'; ctx.fill();
-      label('duct: signal trapped along the surface', X(xk * .5), Y(surf(xk * .5)) - 22, '#fbbf24', 'center');
+      label('duct: the signal stays near the surface', X(xk * .5), Y(surf(xk * .5)) - 22, '#fbbf24', 'center');
     }
     // Sea
     ctx.beginPath(); ctx.moveTo(0, H);
@@ -192,10 +192,10 @@
     }
     ctx.globalAlpha = 1;
     const mid = path.pts[Math.floor(n / 2)];
-    if (clear) label(st.lossDb > 1 ? 'line of sight, but grazing the sea' : 'clear line of sight', mid.x, mid.y - 12, col, 'center');
-    else label('bends weakly around the curve of the earth', mid.x, mid.y - 14, col, 'center');
+    if (clear) label(st.lossDb > 1 ? 'line of sight, but very near the sea' : 'clear line of sight', mid.x, mid.y - 12, col, 'center');
+    else label('a weak signal bends around the curve of the earth', mid.x, mid.y - 14, col, 'center');
     ctx.font = '11.5px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#8aa0ba';
-    ctx.fillText('distances to scale · heights exaggerated', W - 10, H - 8);
+    ctx.fillText('distances are to scale · heights are not to scale', W - 10, H - 8);
   }
 
   function frame(now) { draw(now); requestAnimationFrame(frame); }

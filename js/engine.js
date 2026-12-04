@@ -297,10 +297,10 @@
 
   // ---------- Noise (dB above kT0B) ----------
   const NOISE_ENV = {
-    shipBusy:  { name: 'Ship — noisy (machinery, radars, many emitters)', c: 76.8, d: 27.7 },
-    ship:      { name: 'Ship — typical underway', c: 72.5, d: 27.7 },
-    shipQuiet: { name: 'Ship — quiet / reduced emissions', c: 67.2, d: 27.7 },
-    shore:     { name: 'Shore receive site (quiet rural)', c: 53.6, d: 28.6 }
+    shipBusy:  { name: 'Ship: high noise (machinery, radars, many emitters)', c: 76.8, d: 27.7 },
+    ship:      { name: 'Ship: typical noise at sea', c: 72.5, d: 27.7 },
+    shipQuiet: { name: 'Ship: low noise (decreased emissions)', c: 67.2, d: 27.7 },
+    shore:     { name: 'Shore receiver site (quiet, rural)', c: 53.6, d: 28.6 }
   };
   function noise(end, f, sun) {
     const env = NOISE_ENV[end.noise] || NOISE_ENV.ship, wx = end.wx || {};
@@ -463,55 +463,55 @@
     const tag = (t, s) => out.push({ t, s });
 
     if (m.kind === 'GW') {
-      tag(r.rel >= 0.5 ? 'good' : 'bad', `Ground wave: at ${nm(d)} nm the signal follows the sea surface directly, so it does not depend on the ionosphere, time of day or solar activity. Seawater is the best ground-wave surface there is, and loss rises with both distance and frequency.`);
+      tag(r.rel >= 0.5 ? 'good' : 'bad', `Ground wave: at ${nm(d)} nm the signal follows the sea surface. It does not use the ionosphere, so the time of day and solar activity have no effect. Seawater is the best surface for a ground wave. The loss increases with distance and with frequency.`);
     } else {
       const ratio = f / m.muf, lay = m.kind === 'E' ? 'E layer' : 'F2 layer';
-      const hops = `${m.n}-hop ${m.kind}, ${m.elev.toFixed(0)}° takeoff`;
+      const hops = `${m.n}-hop ${m.kind}, takeoff angle ${m.elev.toFixed(0)}°`;
       if (ratio > 1.0) {
-        let s = `Above the MUF. The path can refract up to about ${fmtF(m.muf)} right now; ${fmtF(f)} is ${Math.round((ratio - 1) * 100)}% higher, so most of the signal passes through the ${lay} into space instead of bending back down (${hops}).`;
-        if (m.ctl) s += ` The limiting point is where local time is ${String(Math.floor(m.ctl.lt)).padStart(2, '0')}${String(Math.floor(m.ctl.lt % 1 * 60)).padStart(2, '0')} and the layer's critical frequency (foF2) is ${m.ctl.io.fo.toFixed(1)} MHz` + (m.ctl.dark ? ' — it is dark there, and the layer thins out through the night.' : '.');
+        let s = `Above the MUF. At this time the path can refract frequencies up to approximately ${fmtF(m.muf)}. ${fmtF(f)} is ${Math.round((ratio - 1) * 100)}% higher, so most of the signal goes through the ${lay} into space (${hops}).`;
+        if (m.ctl) s += ` The limit is at the point where the local time is ${String(Math.floor(m.ctl.lt)).padStart(2, '0')}${String(Math.floor(m.ctl.lt % 1 * 60)).padStart(2, '0')} and the critical frequency of the layer (foF2) is ${m.ctl.io.fo.toFixed(1)} MHz` + (m.ctl.dark ? '. It is dark there, and the layer becomes less dense during the night.' : '.');
         tag('bad', s);
       } else if (ratio > 0.9) {
-        tag('warn', `Right at the edge of the MUF (${fmtF(m.muf)}). It opens on roughly ${Math.round(r.pm * 100)}% of days at this hour — strong when it is in, but expect dropouts as the layer fluctuates (${hops}).`);
+        tag('warn', `Very near the MUF (${fmtF(m.muf)}). The path is open on approximately ${Math.round(r.pm * 100)}% of days at this hour. The signal is strong when the path is open, but it will stop at times as the layer changes (${hops}).`);
       } else if (ratio > 0.55) {
-        tag('good', `In the sweet spot: ${Math.round(ratio * 100)}% of the ${fmtF(m.muf)} MUF. High enough to keep absorption and noise low, low enough that the ${lay} reliably returns it (${hops}).`);
+        tag('good', `In the best range: ${Math.round(ratio * 100)}% of the MUF of ${fmtF(m.muf)}. The frequency is high enough to keep absorption and noise low. It is low enough for the ${lay} to send it back reliably (${hops}).`);
       } else {
-        tag('info', `Well below the MUF (${fmtF(m.muf)}), so the ${lay} returns it easily (${hops}) — but the lower you go, the more absorption and noise you take.`);
+        tag('info', `Much lower than the MUF (${fmtF(m.muf)}), so the ${lay} sends it back easily (${hops}). But a lower frequency has more absorption and more noise.`);
       }
       if (m.kind === 'F2' && f < m.ecut)
-        tag('bad', `Blocked by the daytime E layer: below about ${fmtF(m.ecut)} this low-angle ray is turned back at 110 km and never reaches the F2 layer.`);
+        tag('bad', `The daytime E layer blocks this path. Below approximately ${fmtF(m.ecut)}, the E layer at 110 km sends this low-angle ray back, and the ray does not get to the F2 layer.`);
       const sunUp = m.pts.filter(p => p.cz > 0).length / m.pts.length;
-      if (r.L.dabs >= 25) tag('bad', `Heavy D-layer absorption: about ${Math.round(r.L.dabs)} dB. ${sunUp >= 1 ? 'The whole path is in daylight' : 'Part of the path is in daylight'}, and sunlight ionises the D layer (60–90 km), which soaks up HF energy. Absorption falls roughly with frequency squared, so higher frequencies get through far better.`);
-      else if (r.L.dabs >= 10) tag('warn', `Moderate D-layer absorption (${Math.round(r.L.dabs)} dB) from the sunlit part of the path. A higher frequency would lose less.`);
-      else if (sunUp === 0) tag('good', `Negligible absorption (${Math.round(r.L.dabs)} dB): the path is in darkness, so the D layer has faded away.`);
+      if (r.L.dabs >= 25) tag('bad', `High D-layer absorption: approximately ${Math.round(r.L.dabs)} dB. ${sunUp >= 1 ? 'The full path is in daylight' : 'Part of the path is in daylight'}. Sunlight ionises the D layer (60 km to 90 km), which absorbs HF energy. Absorption decreases approximately with the square of the frequency, so higher frequencies have much less loss.`);
+      else if (r.L.dabs >= 10) tag('warn', `Moderate D-layer absorption (${Math.round(r.L.dabs)} dB) from the sunlit part of the path. A higher frequency has less loss.`);
+      else if (sunUp === 0) tag('good', `Almost no absorption (${Math.round(r.L.dabs)} dB). The path is in darkness, so there is no D layer.`);
       else tag('good', `Low D-layer absorption (${Math.round(r.L.dabs)} dB) at this frequency.`);
-      if (r.L.flare >= 1) tag('bad', `Solar flare in progress: X-rays are adding about ${Math.round(r.L.flare)} dB of absorption on the sunlit side (shortwave fade). Lower frequencies are hit hardest; it usually clears within an hour or so of the flare.`);
-      if (r.L.pca >= 1) tag('bad', `Polar cap absorption: solar protons are adding about ${Math.round(r.L.pca)} dB where the path crosses high latitudes. This can last days.`);
-      if (r.L.aur >= 3) tag('bad', `Auroral absorption: about ${Math.round(r.L.aur)} dB where the path crosses the auroral zone (Kp ${sw.kp.toFixed(1)}). A path that stays further toward the equator avoids it.`);
-      if (m.ctl && m.ctl.io.storm < 0.95 && ratio > 0.8) tag('warn', `Geomagnetic storm (Kp ${sw.kp.toFixed(1)}) has lowered the F2 layer's critical frequency by about ${Math.round((1 - m.ctl.io.storm) * 100)}%, pulling the MUF down.`);
+      if (r.L.flare >= 1) tag('bad', `A solar flare is in progress. X-rays add approximately ${Math.round(r.L.flare)} dB of absorption on the sunlit side (shortwave fade). The effect is largest on lower frequencies. It usually stops approximately one hour after the flare.`);
+      if (r.L.pca >= 1) tag('bad', `Polar cap absorption: solar protons add approximately ${Math.round(r.L.pca)} dB where the path goes across high latitudes. This can continue for days.`);
+      if (r.L.aur >= 3) tag('bad', `Auroral absorption: approximately ${Math.round(r.L.aur)} dB where the path goes across the auroral zone (Kp ${sw.kp.toFixed(1)}). A path nearer to the equator does not have this loss.`);
+      if (m.ctl && m.ctl.io.storm < 0.95 && ratio > 0.8) tag('warn', `A geomagnetic storm (Kp ${sw.kp.toFixed(1)}) decreased the critical frequency of the F2 layer by approximately ${Math.round((1 - m.ctl.io.storm) * 100)}%. This decreases the MUF.`);
     }
     // Antenna
     const an = ANT[txEnd.ant].name;
-    if (tx.eff <= -5) tag('warn', `Antenna efficiency: the ${an} is electrically short at ${fmtF(f)} and radiates about ${Math.round(-tx.eff)} dB less than the transmitter puts out.`);
+    if (tx.eff <= -5) tag('warn', `Antenna efficiency: the ${an} is electrically short at ${fmtF(f)}. It radiates approximately ${Math.round(-tx.eff)} dB less than the transmitter output.`);
     if (m.kind !== 'GW' && tx.pat <= -5) tag('warn', m.elev > 45
-      ? `Antenna pattern: this ${nm(d)} nm path needs a steep ${m.elev.toFixed(0)}° takeoff, which falls in the overhead null of the ${an} (about ${Math.round(-tx.pat)} dB down). A wire or NVIS antenna radiates upward far better.`
-      : `Antenna pattern: the ${an} puts little energy at the ${m.elev.toFixed(0)}° takeoff angle this path needs (about ${Math.round(-tx.pat)} dB down). A vertical whip suits low angles better.`);
+      ? `Antenna pattern: this ${nm(d)} nm path needs a steep takeoff angle of ${m.elev.toFixed(0)}°. The ${an} radiates almost no energy at that angle (approximately ${Math.round(-tx.pat)} dB less). A wire antenna or an NVIS antenna radiates up much better.`
+      : `Antenna pattern: the ${an} radiates little energy at the takeoff angle of ${m.elev.toFixed(0)}° that this path needs (approximately ${Math.round(-tx.pat)} dB less). A vertical whip is better for low angles.`);
     // Noise
     const who = rxEnd.label || 'the receiver', nf = Math.round(rxN.fa);
-    if (rxN.storm) tag('bad', `Thunderstorm activity near ${who} is raising static by roughly ${rxN.storm} dB at lower HF.`);
-    if (rxN.pstatic) tag('warn', `Heavy precipitation or high wind at ${who}: precipitation static on the antenna adds about 6 dB of noise.`);
-    if (rxN.dom === 'atm' && !rxN.storm && f < 8) tag(r.snr < r.req + 6 ? 'warn' : 'info', `Noise at ${who} is dominated by atmospheric static (${nf} dB above thermal)` + (rxN.day < 0.5 ? ' — at night, lightning crashes from storms thousands of miles away propagate in on the low bands.' : '.'));
-    else if (rxN.dom === 'man') tag(r.snr < r.req + 6 ? 'warn' : 'info', `Noise at ${who} is dominated by local man-made noise (${nf} dB above thermal)` + (rxEnd.noise !== 'shore' ? ' — shipboard machinery, power systems and other emitters.' : '.'));
-    // Bottom line
+    if (rxN.storm) tag('bad', `Thunderstorms near ${who} increase the static by approximately ${rxN.storm} dB at the lower HF frequencies.`);
+    if (rxN.pstatic) tag('warn', `Heavy precipitation or high wind at ${who}: precipitation static on the antenna adds approximately 6 dB of noise.`);
+    if (rxN.dom === 'atm' && !rxN.storm && f < 8) tag(r.snr < r.req + 6 ? 'warn' : 'info', `Atmospheric static is the largest noise source at ${who} (${nf} dB above thermal noise)` + (rxN.day < 0.5 ? '. At night, lightning static from storms thousands of miles away arrives on the low bands.' : '.'));
+    else if (rxN.dom === 'man') tag(r.snr < r.req + 6 ? 'warn' : 'info', `Local man-made noise is the largest noise source at ${who} (${nf} dB above thermal noise)` + (rxEnd.noise !== 'shore' ? '. The sources are shipboard machinery, power systems and other emitters.' : '.'));
+    // Conclusion
     const margin = r.snr - r.req;
     if (m.kind !== 'GW' && r.pm < 0.3) {
-      tag('bad', `Bottom line: the path is open at this frequency on only about ${Math.round(r.pm * 100)}% of days at this hour. More power will not help — the signal is not coming back down. Go lower.`);
+      tag('bad', `Conclusion: at this frequency the path is open on only approximately ${Math.round(r.pm * 100)}% of days at this hour. More power will not help, because the signal does not come back to the earth. Use a lower frequency.`);
       return out;
     }
     tag(margin >= 6 ? 'good' : margin >= 0 ? 'warn' : 'bad',
-      `Signal-to-noise: ${Math.round(r.snr)} dB against ${r.req} dB needed (${margin >= 0 ? '+' : ''}${Math.round(margin)} dB margin). The weaker direction is ${txEnd.label || 'transmitter'} → ${who}.`);
+      `Signal-to-noise ratio: ${Math.round(r.snr)} dB. The necessary value is ${r.req} dB (margin ${margin >= 0 ? '+' : ''}${Math.round(margin)} dB). The weaker direction is ${txEnd.label || 'transmitter'} → ${who}.`);
     if (r.grade === 'closed' && m.kind !== 'GW' && f2 && f > f2.m.muf && d < 2500)
-      tag('info', `You are inside the skip zone for ${fmtF(f)}: too far for ground wave, too close for the ionosphere to bend it back at this frequency.`);
+      tag('info', `You are in the skip zone for ${fmtF(f)}. The distance is too long for the ground wave, and too short for the ionosphere to send this frequency back.`);
     return out;
   }
 

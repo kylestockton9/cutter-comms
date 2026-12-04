@@ -171,12 +171,12 @@
     ctx.globalAlpha = 1;
     // Callout
     const end = path.pts[n - 1], mid = path.pts[Math.floor(n / (st.hops > 1 || st.kind === 'gw' ? 2 * Math.max(1, st.hops) : 2))];
-    if (st.kind === 'escape') label('passes through into space', Math.min(W - 12, end.x + 14), 22, COL.closed, end.x > W * .6 ? 'right' : 'left');
+    if (st.kind === 'escape') label('goes through into space', Math.min(W - 12, end.x + 14), 22, COL.closed, end.x > W * .6 ? 'right' : 'left');
     else if (st.kind === 'absorbed') {
       ctx.strokeStyle = COL.closed; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(end.x - 6, end.y - 6); ctx.lineTo(end.x + 6, end.y + 6); ctx.moveTo(end.x + 6, end.y - 6); ctx.lineTo(end.x - 6, end.y + 6); ctx.stroke();
-      label('absorbed in the D layer', end.x + 14, end.y + 4, COL.closed);
+      label('the D layer absorbs it', end.x + 14, end.y + 4, COL.closed);
     } else if (st.kind === 'gw') label('ground wave follows the sea', G.cx, pt(0, 34).y, col, 'center');
-    else label(st.kind === 'weak' ? 'returns, but too weak to read' : `bent back by the ${st.layer} layer`, mid.x, mid.y - 14, col, 'center');
+    else label(st.kind === 'weak' ? 'comes back, but is too weak' : `the ${st.layer} layer sends it back`, mid.x, mid.y - 14, col, 'center');
     label(st.label, a.x - 6, pt(-G.th, 0).y - 62 * (k / .46) - 8, '#fff', 'center');
   }
 

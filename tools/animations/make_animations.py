@@ -317,7 +317,7 @@ class Earth:
 # ================================================================ HF scenes
 def hf_skip(ax, t):
     setup(ax)
-    header(ax, "HF: Sky Wave, Ground Wave & the Skip Zone", "HF  3–30 MHz", AMBER)
+    header(ax, "HF: Sky Wave, Ground Wave and the Skip Zone", "HF  3–30 MHz", AMBER)
     E = Earth(8, 2.9, 40)
     E.shell(ax, 3.3, 4.5)
     E.draw(ax)
@@ -364,8 +364,8 @@ def hf_skip(ax, t):
     c = E.at_x(12.4)
     cutter(ax, c[0], c[1], 0.55, -E.th_x(12.4))
     check(ax, c[0] + 0.75, c[1] + 0.95)
-    caption(ax, "HF sky waves refract off the ionosphere and come back down far beyond the horizon.\n"
-                "Between the end of the ground wave and the first sky-wave return is a skip zone with no signal.")
+    caption(ax, "HF sky waves refract off the ionosphere and come back down far past the horizon.\n"
+                "The skip zone is between the end of the ground wave and the first sky-wave return. It has no signal.")
 
 
 def _absorbed(E, ray, hcut):
@@ -392,7 +392,7 @@ def _through(P0, ray, ytop=7.75):
 
 def hf_freq(ax, t):
     setup(ax)
-    header(ax, "HF: Picking a Frequency Between LUF and MUF", "HF  3–30 MHz", AMBER)
+    header(ax, "HF: Select a Frequency Between the LUF and the MUF", "HF  3–30 MHz", AMBER)
     E = Earth(8, 2.9, 40)
     E.shell(ax, 1.2, 1.6, "#ff8fa3", 0.35)
     E.shell(ax, 3.2, 4.5)
@@ -412,9 +412,9 @@ def hf_freq(ax, t):
     ph = min(int(t * 3), 2)
     u = t * 3 - ph
     specs = [
-        (low, RED, "TOO LOW  (below LUF)", "absorbed in the D layer", (6.5, 4.85)),
-        (good, GREEN, "USABLE  (between LUF and MUF)", "refracted back to Earth", (8.2, 6.15)),
-        (high, AMBER, "TOO HIGH  (above MUF)", "punches through to space", (11.9, 7.5)),
+        (low, RED, "TOO LOW  (below LUF)", "the D layer absorbs it", (6.5, 4.85)),
+        (good, GREEN, "USABLE  (between LUF and MUF)", "it comes back to Earth", (8.2, 6.15)),
+        (high, AMBER, "TOO HIGH  (above MUF)", "it goes through into space", (11.9, 7.5)),
     ]
     for i, (p, col, name, what, lab) in enumerate(specs):
         if i > ph:
@@ -454,8 +454,8 @@ def hf_freq(ax, t):
     ym = gy0 + (ph + 0.5) * gh / 3
     ax.add_patch(Polygon([(gx + 0.42, ym), (gx + 0.7, ym + 0.14), (gx + 0.7, ym - 0.14)], fc=TXT, zorder=34))
     txt(ax, 2.3, 7.6, specs[ph][2], 17, specs[ph][1], weight="bold", ha="left")
-    caption(ax, "Below the LUF (lowest usable frequency) the D layer soaks up the signal. Above the MUF (maximum usable\n"
-                "frequency) it passes straight through the F layer. Work in the window between — as high as the MUF allows.")
+    caption(ax, "Below the LUF (lowest usable frequency) the D layer absorbs the signal. Above the MUF (maximum usable\n"
+                "frequency) the signal goes through the F layer. Use a frequency between them, as high as the MUF permits.")
 
 
 def hf_daynight(ax, t):
@@ -468,7 +468,7 @@ def hf_daynight(ax, t):
     else:
         d = ease((t - 0.9) / 0.1)
     setup(ax, lerp_color("#080f1b", "#17406b", d))
-    header(ax, "HF: The Ionosphere, Day vs. Night")
+    header(ax, "HF: The Ionosphere in Day and Night")
     E = Earth(8, 2.9, 40)
     if d < 0.5:
         stars(ax, 5, 60, 5.0, alpha=0.6 * (1 - 2 * d))
@@ -505,18 +505,18 @@ def hf_daynight(ax, t):
         flow(ax, hi_day, t, HI, n=3, frac=0.05, speed=5, alpha=ad)
         fade_line(ax, lo_day, LO, 3.2, ad, 0.0, z=7)
         cross(ax, lo_day[-1][0] - 0.1, lo_day[-1][1] + 0.38, 0.16) if ad > 0.6 else None
-        txt(ax, 5.3, 4.05, "absorbed by the D layer", 12.5, LO, ha="left", weight="bold", alpha=ad)
-        txt(ax, 8.0, 7.42, "refracted by F2", 12.5, HI, weight="bold", alpha=ad)
+        txt(ax, 5.3, 4.05, "the D layer absorbs it", 12.5, LO, ha="left", weight="bold", alpha=ad)
+        txt(ax, 8.0, 7.42, "F2 refracts it", 12.5, HI, weight="bold", alpha=ad)
     if an > 0:
         flow(ax, lo_night, t, LO, n=3, frac=0.05, speed=5, alpha=an)
         pl(ax, hi_night, HI, 2.6, 0.75 * an, 6, ls=(0, (4, 3)))
-        txt(ax, 10.4, 7.55, "above the MUF now — lost to space", 12.5, HI, ha="left", weight="bold", alpha=an)
-        txt(ax, 8.0, 6.05, "refracted by F", 12.5, LO, weight="bold", alpha=an)
+        txt(ax, 10.4, 7.55, "above the MUF now: it goes into space", 12.5, HI, ha="left", weight="bold", alpha=an)
+        txt(ax, 8.0, 6.05, "F refracts it", 12.5, LO, weight="bold", alpha=an)
     if ad > 0.6 or an > 0.6:
         check(ax, P1[0] + 0.5, P1[1] + 0.25)
 
     # legend
-    for k, (col, lab) in enumerate(((HI, "Higher frequency  (e.g. 12 MHz)"), (LO, "Lower frequency  (e.g. 4 MHz)"))):
+    for k, (col, lab) in enumerate(((HI, "Higher frequency  (example: 12 MHz)"), (LO, "Lower frequency  (example: 4 MHz)"))):
         yy = 7.75 - k * 0.42
         ax.plot([0.5, 1.1], [yy, yy], color=col, lw=4, zorder=40, solid_capstyle="round")
         txt(ax, 1.3, yy, lab, 13, TXT, ha="left")
@@ -529,20 +529,20 @@ def hf_daynight(ax, t):
             ax.plot([15.1 + 0.38 * math.cos(an_), 15.1 + 0.5 * math.cos(an_)],
                     [8.38 + 0.38 * math.sin(an_), 8.38 + 0.5 * math.sin(an_)], color="#ffd24a", lw=2, alpha=a,
                     zorder=60)
-        txt(ax, 14.4, 8.38, "DAY — go HIGHER", 18, "#ffd24a", ha="right", weight="bold", alpha=a, z=60)
+        txt(ax, 14.4, 8.38, "DAY: FREQ UP", 18, "#ffd24a", ha="right", weight="bold", alpha=a, z=60)
     else:
         a = (0.5 - d) * 2
         bgc = lerp_color("#080f1b", "#17406b", d)
         ax.add_patch(Circle((15.1, 8.38), 0.3, fc="#dfe6ee", ec="none", alpha=a, zorder=60))
         ax.add_patch(Circle((15.22, 8.46), 0.26, fc=bgc, ec="none", zorder=61))
-        txt(ax, 14.4, 8.38, "NIGHT — go LOWER", 18, "#cfd8ff", ha="right", weight="bold", alpha=a, z=60)
-    caption(ax, "Sunlight builds the ionosphere. By day the D layer absorbs low HF, and a dense F2 layer supports high HF.\n"
-                "At night the D layer vanishes and the F layer thins: the MUF drops, so shift to lower frequencies.")
+        txt(ax, 14.4, 8.38, "NIGHT: FREQ DOWN", 18, "#cfd8ff", ha="right", weight="bold", alpha=a, z=60)
+    caption(ax, "Sunlight makes the ionosphere. In daylight the D layer absorbs low HF, and a dense F2 layer supports high HF.\n"
+                "At night there is no D layer and the F layer is less dense. The MUF decreases, so use lower frequencies.")
 
 
 def hf_nvis(ax, t):
     setup(ax)
-    header(ax, "HF NVIS: Straight Up, Straight Back Down", "HF  2–10 MHz", AMBER)
+    header(ax, "HF NVIS: Straight Up and Straight Back Down", "HF  2–10 MHz", AMBER)
     ax.add_patch(Rectangle((0, 6.55), 16, 1.0, fc=ION, alpha=0.16, ec="none", zorder=1))
     ax.add_patch(Rectangle((0, 6.8), 16, 0.5, fc=ION, alpha=0.2, ec="none", zorder=1))
     txt(ax, 15.5, 7.05, "IONOSPHERE", 13.5, "#d9cfff", ha="right", weight="bold", z=3)
@@ -576,16 +576,16 @@ def hf_nvis(ax, t):
     txt(ax, P0[0] + 0.15, P0[1] + 1.1, "70–90°", 12, TXT, weight="bold")
     ax.annotate("", xy=(0.4, 1.62), xytext=(15.6, 1.62), arrowprops=dict(arrowstyle="<->", color=GREEN, lw=2),
                 zorder=45)
-    txt(ax, 8, 1.62, "  continuous coverage out to a few hundred miles — no skip zone  ", 13, GREEN, weight="bold",
+    txt(ax, 8, 1.62, "  continuous coverage for a few hundred miles, with no skip zone  ", 13, GREEN, weight="bold",
         z=46, bbox=dict(fc=SEA, ec="none", pad=1.5))
-    caption(ax, "Near-Vertical Incidence Skywave: a low HF frequency sent almost straight up comes back down like rain,\n"
-                "filling in the skip zone and reaching stations that mountains, islands or fjord walls hide from VHF.")
+    caption(ax, "Near-Vertical Incidence Skywave: a low HF frequency goes almost vertically up and comes back down.\n"
+                "It covers the skip zone and gets to stations that mountains, islands or fjord walls hide from VHF.")
 
 
 def hf_multihop(ax, t):
     setup(ax, "#070d18")
     stars(ax, 8, 80, 1.2)
-    header(ax, "HF Long Haul: Bounce After Bounce", "HF  3–30 MHz", AMBER)
+    header(ax, "HF Long Range: Many Bounces", "HF  3–30 MHz", AMBER)
     E = Earth(8, 5.0, 11)
     E.shell(ax, 1.45, 2.05, ION, 0.42, span=80)
     ax.add_patch(Circle((E.cx, E.cy), E.R + 0.18, fc="#2b77b3", alpha=0.25, ec="none", zorder=1))
@@ -629,10 +629,10 @@ def hf_multihop(ax, t):
         if prog > ends[i]:
             q = E.pt(b, -0.42)
             txt(ax, q[0], q[1], "sea reflection", 12, "#bfe3ff", weight="bold", rotation=-b, z=30)
-    txt(ax, 0.45, 7.55, "Each bounce off the F layer: up to ~2,000 NM", 14, TXT, ha="left", weight="bold")
-    txt(ax, 0.45, 7.12, "Every bounce, off the sky or the sea, costs signal strength", 13, DIM, ha="left")
-    caption(ax, "The sea is a good reflector, so a sky wave can bounce between ionosphere and ocean again and again —\n"
-                "how a cutter mid-ocean reaches a shore communications station thousands of miles away.")
+    txt(ax, 0.45, 7.55, "Each bounce off the F layer: a maximum of ~2,000 NM", 14, TXT, ha="left", weight="bold")
+    txt(ax, 0.45, 7.12, "Each bounce, off the sky or the sea, decreases the signal strength", 13, DIM, ha="left")
+    caption(ax, "The sea is a good reflector, so a sky wave can bounce between the ionosphere and the ocean many times.\n"
+                "Thus a cutter in the middle of the ocean can speak to a shore station thousands of miles away.")
 
 
 # ================================================================ VHF scenes
@@ -689,13 +689,13 @@ def vhf_los(ax, t):
     txt(ax, 11.25, 7.08, f"Range:  {rng:4.0f} NM", 19, TXT, ha="left", weight="bold")
     txt(ax, 11.25, 6.4, "GOOD COMMS" if ok else "NO COMMS", 19, GREEN if ok else RED, ha="left", weight="bold")
     txt(ax, 11.25, 5.98, "Channel 16  ·  156.8 MHz", 11.5, DIM, ha="left")
-    caption(ax, "VHF travels in nearly straight lines and does not follow the Earth's curve. Once the boat drops below\n"
-                "the tower's radio horizon, the signal passes overhead into space. (Curvature exaggerated.)")
+    caption(ax, "VHF moves in almost straight lines and does not follow the curve of the Earth. When the boat goes below\n"
+                "the radio horizon of the tower, the signal goes above it into space. (The curve is not to scale.)")
 
 
 def vhf_height(ax, t):
     setup(ax)
-    header(ax, "VHF/UHF: Antenna Height Is Range", "VHF / UHF", GREEN)
+    header(ax, "VHF/UHF: Antenna Height Gives Range", "VHF / UHF", GREEN)
     R = 20.0
     E = Earth(8, 3.2, R)
     E.draw(ax)
@@ -760,8 +760,8 @@ def vhf_height(ax, t):
         txt(ax, 15.5, yy, f"{1.23 * math.sqrt(hf):.0f} NM", 14, GREEN if on else DIM, ha="right", weight=w)
     txt(ax, 0.45, 7.55, r"Distance to radio horizon (NM) $\approx$ 1.23 $\times$ $\sqrt{h_{ft}}$", 15, TXT, ha="left",
         weight="bold")
-    caption(ax, "Raising the antenna pushes the radio horizon out — but only with the square root of height: four times\n"
-                "the height buys twice the range. That is why towers sit on high ground and aircraft make great relays.")
+    caption(ax, "A higher antenna moves the radio horizon out, but only in proportion to the square root of the height.\n"
+                "Four times the height gives two times the range. Thus towers are on high ground, and aircraft are good relays.")
 
 
 def _ground8(x):
@@ -770,7 +770,7 @@ def _ground8(x):
 
 def vhf_shadow(ax, t):
     setup(ax)
-    header(ax, "VHF/UHF: Terrain Casts Radio Shadows", "VHF / UHF", GREEN)
+    header(ax, "VHF/UHF: Terrain Causes Radio Shadows", "VHF / UHF", GREEN)
     sea = 2.0
     ax.add_patch(Rectangle((0, 1.1), 16, sea - 1.1, fc=SEA, ec="none", zorder=2))
     ax.plot([0, 16], [sea, sea], color="#2b77b3", lw=2, zorder=3)
@@ -819,14 +819,14 @@ def vhf_shadow(ax, t):
     for x, s_, good, kind in ((4.25, 0.7, True, boat), (9.75, 0.7, False, boat), (13.7, 0.5, True, cutter)):
         top = kind(ax, x, sea, s_)
         (check if good else cross)(ax, x, top[1] + 0.45)
-    caption(ax, "VHF and UHF barely bend around obstacles. Islands, headlands and cliffs leave a shadow behind them;\n"
-                "a little energy diffracts over the top, and less of it as frequency goes up. Move, or gain height.")
+    caption(ax, "VHF and UHF bend very little around obstacles. Islands, headlands and cliffs cause a shadow behind them.\n"
+                "A small quantity of energy diffracts across the top, and less at higher frequencies. Move, or get more height.")
 
 
 # ================================================================ UHF scenes
 def uhf_multipath(ax, t):
     setup(ax)
-    header(ax, "Multipath: Direct Wave + Sea-Reflected Wave", "VHF / UHF", CYAN)
+    header(ax, "Multipath: Direct Wave and Sea-Reflected Wave", "VHF / UHF", CYAN)
     sea = 2.0
     ax.add_patch(Rectangle((0, 1.1), 16, sea - 1.1, fc=SEA, ec="none", zorder=2))
     ax.plot([0, 16], [sea, sea], color="#2b77b3", lw=2, zorder=3)
@@ -844,7 +844,7 @@ def uhf_multipath(ax, t):
     ax.add_patch(Circle(G, 0.09, fc=AMBER, zorder=12))
     m = Tx + (Rx - Tx) * 0.25
     txt(ax, m[0] + 0.2, m[1] + 0.3, "direct", 13, CYAN, weight="bold", ha="left")
-    txt(ax, G[0], sea - 0.42, "reflected off the sea", 13, AMBER, weight="bold")
+    txt(ax, G[0], sea - 0.42, "reflected from the sea", 13, AMBER, weight="bold")
 
     d_dir = np.linalg.norm(Rx - Tx)
     d_ref = np.linalg.norm(G - Tx) + np.linalg.norm(Rx - G)
@@ -871,20 +871,20 @@ def uhf_multipath(ax, t):
     txt(ax, px + 1.15, py + 0.5, "+ reflected", 11.5, AMBER, ha="left", weight="bold")
     txt(ax, px + 2.65, py + 0.5, "= received", 11.5, "#ffffff", ha="left", weight="bold")
     col = lerp_color(RED, GREEN, (lvl - 0.2) / 0.6)
-    state = "IN PHASE — strong" if lvl > 0.72 else ("OUT OF PHASE — fade" if lvl < 0.38 else "partly cancelling")
+    state = "IN PHASE: strong" if lvl > 0.72 else ("OUT OF PHASE: fade" if lvl < 0.38 else "partial cancellation")
     txt(ax, px + 0.25, py + 0.2, state, 12.5, col, ha="left", weight="bold")
     bx, by, bh = px + 4.5, py + 0.3, 1.85
     ax.add_patch(Rectangle((bx, by), 0.5, bh, fc="#16263d", ec="#2a415c", zorder=31))
     ax.add_patch(Rectangle((bx, by), 0.5, bh * lvl, fc=col, ec="none", zorder=32))
     txt(ax, bx + 0.25, by + bh + 0.25, "SIGNAL", 11, DIM, weight="bold")
-    caption(ax, "Over water the receiver hears two copies of the signal: one direct, one bounced off the sea. As range or\n"
-                "altitude changes they slide in and out of phase, so signal strength surges and fades. Changing height helps.")
+    caption(ax, "Across water the receiver hears two copies of the signal: one direct and one reflected from the sea. As the range\n"
+                "or altitude changes, they go in and out of phase, so the signal increases and fades. A change of height helps.")
 
 
 def bands_compare(ax, t):
     setup(ax, "#070d18")
     stars(ax, 11, 50, 6.0)
-    header(ax, "HF vs. VHF vs. UHF SATCOM: Where Does the Signal Go?")
+    header(ax, "HF, VHF and UHF SATCOM: Where Does the Signal Go?")
     R = 20.0
     E = Earth(8, 2.9, R)
     E.shell(ax, 2.7, 3.4, ION, 0.42)
@@ -913,9 +913,9 @@ def bands_compare(ax, t):
     ph = min(int(t * 3), 2)
     u = t * 3 - ph
     items = [
-        (AMBER, "HF  3–30 MHz", "refracts off the ionosphere — beyond line of sight, long haul"),
-        (GREEN, "VHF  30–300 MHz", "line of sight only — Channel 16, Rescue 21 (UHF LOS radios act the same)"),
-        (CYAN, "UHF SATCOM", "straight up through the ionosphere to a satellite, which relays it back down"),
+        (AMBER, "HF  3–30 MHz", "refracts off the ionosphere: past line of sight, long range"),
+        (GREEN, "VHF  30–300 MHz", "line of sight only: Channel 16, Rescue 21 (UHF LOS radios are the same)"),
+        (CYAN, "UHF SATCOM", "straight up through the ionosphere to a satellite, which sends it back down"),
     ]
     for i, (col, name, what) in enumerate(items):
         on = i == ph
@@ -945,12 +945,12 @@ def bands_compare(ax, t):
         elif ph == 1:
             check(ax, Bt[0], Bt[1] + 0.45)
             cross(ax, P1[0] + 0.45, P1[1] + 0.3)
-            txt(ax, 12.2, vhf_far[1][1] - 0.95, "overshoots the far station", 12, GREEN, weight="bold", ha="center",
+            txt(ax, 12.2, vhf_far[1][1] - 0.95, "goes above the far station", 12, GREEN, weight="bold", ha="center",
                 rotation=7)
         else:
             check(ax, P1[0] + 0.45, P1[1] + 0.3)
-    caption(ax, "Same cutter, three ways out. HF bends back to Earth. VHF goes straight: great inside the horizon, useless\n"
-                "past it. UHF SATCOM also goes straight, but up to a satellite that relays it back down far away.")
+    caption(ax, "The same cutter and three paths. HF bends back to Earth. VHF goes straight: good inside the horizon, of no use\n"
+                "past it. UHF SATCOM also goes straight, but up to a satellite that sends it back down far away.")
 
 
 # ================================================================ MUOS scenes
@@ -1061,13 +1061,13 @@ def muos_constellation(ax, t):
     if a_p > 0:
         q = xy([-180, 180], [71.4, 71.4])
         ax.plot(q[:, 0], q[:, 1], color="#ffffff", lw=1.6, ls=(0, (5, 4)), alpha=a_p, zorder=43)
-        txt(ax, x1 - 0.15, q[0, 1] + 0.22, "Arctic: satellites sit low on the horizon — coverage thins out", 12.5,
+        txt(ax, x1 - 0.15, q[0, 1] + 0.22, "Arctic: satellites are low on the horizon, so there is less coverage", 12.5,
             "#ffffff", ha="right", weight="bold", alpha=a_p, z=44,
             bbox=dict(fc="#0b1626", ec="none", alpha=0.75 * a_p, pad=1.5))
-    txt(ax, 15.4, 7.61, "footprints drawn to ~10° elevation  ·  longitudes approximate  ·  plus an on-orbit spare",
+    txt(ax, 15.4, 7.61, "footprints shown to ~10° elevation  ·  approximate longitudes  ·  and one spare in orbit",
         11.5, DIM, ha="right")
-    caption(ax, "Each MUOS satellite parks 19,300 NM above the equator and sees about a third of the Earth. Four of them\n"
-                "overlap to cover roughly 65°S–65°N; four ground stations tie the satellites into one network.")
+    caption(ax, "Each MUOS satellite is 19,300 NM above the equator and sees almost one third of the Earth. Four satellites\n"
+                "overlap to cover approximately 65°S to 65°N. Four ground stations connect them into one network.")
 
 
 def muos_path(ax, t):
@@ -1105,7 +1105,7 @@ def muos_path(ax, t):
     segs = [
         (np.array([U1, sa]), CYAN, "1  UHF uplink", "300–320 MHz", (2.75, 5.3), "right"),
         (np.array([sa, D1]), VIOLET, "2  Ka-band feeder", "down to the ground", (5.75, 5.0), "left"),
-        (np.array([[6.3, g + 0.1], [6.3, fy], [9.7, fy], [9.7, g + 0.1]]), AMBER, "3  Routed inside the RAF", "", (8.0, fy - 0.33),
+        (np.array([[6.3, g + 0.1], [6.3, fy], [9.7, fy], [9.7, g + 0.1]]), AMBER, "3  The RAF routes the call", "", (8.0, fy - 0.33),
          "center"),
         (np.array([D2, sb]), VIOLET, "4  Ka-band feeder", "back up", (10.25, 5.0), "right"),
         (np.array([sb, U2]), CYAN, "5  UHF downlink", "360–380 MHz", (13.2, 6.0), "left"),
@@ -1131,14 +1131,14 @@ def muos_path(ax, t):
                  base=0, lw=3)
     if t >= st0 + 5 * dur:
         check(ax, 14.9, 4.75)
-    caption(ax, "MUOS works like a cell network in orbit. The satellite is only the tower: it relays the user's UHF signal down\n"
-                "to one RAF ground station over Ka-band. The RAF routes the call and sends it back up and down to the far user.")
+    caption(ax, "MUOS operates like a cell network in orbit. The satellite is only the tower: it sends the UHF signal of the user\n"
+                "down to one RAF ground station on Ka-band. The RAF routes the call and sends it back up and down to the far user.")
 
 
 def muos_lookangle(ax, t):
     setup(ax, "#070d18")
     stars(ax, 33, 80, 1.2)
-    header(ax, "MUOS Look Angle: Latitude Matters", "UHF SATCOM", CYAN)
+    header(ax, "MUOS Look Angle: Latitude Is Important", "UHF SATCOM", CYAN)
     Re = 1.5
     C = np.array([2.6, 4.25])
     ratio = 6378.137 / 42164.0
@@ -1167,7 +1167,7 @@ def muos_lookangle(ax, t):
     if el >= 20:
         col, status = GREEN, "Good look angle"
     elif el >= 10:
-        col, status = AMBER, "Low: masts, terrain and ship's roll can block it"
+        col, status = AMBER, "Low: masts, terrain and ship roll can block it"
     elif el >= 0:
         col, status = RED, "Marginal: heavy fading, sea-surface multipath"
     else:
@@ -1195,8 +1195,8 @@ def muos_lookangle(ax, t):
         txt(ax, 6.9, yy, k, 14, DIM, ha="left")
         txt(ax, 11.2, yy, v, 15.5, c_, ha="left", weight="bold")
     txt(ax, 6.9, 5.78, status, 14.5, col, ha="left", weight="bold")
-    caption(ax, "A geostationary satellite hangs over the equator, so the farther north you sail the lower it sits in the sky.\n"
-                "At 65° N the best-case look angle is about 17°, at 75° N only about 6°, and past 81° it is below the horizon.")
+    caption(ax, "A geostationary satellite stays above the equator. As you sail farther north, it is lower in the sky.\n"
+                "At 65° N the best look angle is approximately 17°, at 75° N approximately 6°, and past 81° it is below the horizon.")
 
 
 # ================================================================ render

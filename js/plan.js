@@ -4,8 +4,8 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const COLS = ['net', 'p', 'a', 'c', 'e', 'rem'];
-  const HEAD = ['Net / purpose', 'Primary', 'Alternate', 'Contingency', 'Emergency', 'Remarks'];
-  const COMMON = ['Command and control', 'Tactical / operations', 'Boat operations', 'Air to surface', 'Distress and safety', 'Data / message traffic'];
+  const HEAD = ['Net or purpose', 'Primary', 'Alternate', 'Contingency', 'Emergency', 'Remarks'];
+  const COMMON = ['Command and control', 'Tactical and operations', 'Boat operations', 'Air to surface', 'Distress and safety', 'Data and message traffic'];
   const blank = () => ({ net: '', p: '', a: '', c: '', e: '', rem: '' });
   const KEY = 'cc.pace';
 
@@ -19,7 +19,7 @@
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       try { localStorage.setItem(KEY, JSON.stringify(plan)); $('saved').textContent = 'Saved in this browser'; }
-      catch (e) { $('saved').textContent = 'Could not save in this browser'; }
+      catch (e) { $('saved').textContent = 'The browser cannot save the plan'; }
     }, 250);
   }
 
@@ -34,7 +34,7 @@
   $('rows').addEventListener('click', e => {
     const b = e.target.closest('[data-del]'); if (!b) return;
     const r = plan.rows[+b.dataset.del];
-    if (COLS.some(c => r[c].trim()) && !confirm('Remove this row and what is typed in it?')) return;
+    if (COLS.some(c => r[c].trim()) && !confirm('Remove this row and its text?')) return;
     plan.rows.splice(+b.dataset.del, 1); if (!plan.rows.length) plan.rows.push(blank());
     renderRows(); save();
   });
@@ -50,7 +50,7 @@
     renderRows(); save();
   });
   $('clear').addEventListener('click', () => {
-    if (!confirm('Clear the whole plan? This cannot be undone.')) return;
+    if (!confirm('Erase the full plan? You cannot get it back.')) return;
     plan = { meta: {}, rows: Array.from({ length: 6 }, blank) }; renderRows(); renderMeta(); save();
   });
 
@@ -69,7 +69,7 @@
     const m = plan.meta, L = [];
     if (m.mark) L.push([q(m.mark)]);
     L.push([q('COMMUNICATIONS PLAN (PACE)')]);
-    for (const [k, label] of [['unit', 'Unit / cutter'], ['op', 'Operation / mission'], ['from', 'Effective from'], ['to', 'Effective to'], ['by', 'Prepared by']]) L.push([q(label), q(m[k] || '')]);
+    for (const [k, label] of [['unit', 'Unit or cutter'], ['op', 'Operation or mission'], ['from', 'Effective from'], ['to', 'Effective to'], ['by', 'Prepared by']]) L.push([q(label), q(m[k] || '')]);
     L.push([]); L.push(HEAD.map(q));
     for (const r of filled()) L.push(COLS.map(c => q(r[c])));
     L.push([]); L.push([q('Lost-comms procedure'), q(m.lost || '')]); L.push([q('Schedules and notes'), q(m.notes || '')]);
@@ -110,9 +110,9 @@ tr { break-inside: avoid; }
 </style></head><body>
 ${mark}
 <div class="top"><div class="stripe"><i></i><i></i><i></i></div><h1>Communications Plan — PACE</h1></div>
-<div class="meta">${field('Unit / cutter', m.unit)}${field('Operation / mission', m.op)}${field('Effective from', m.from)}${field('Effective to', m.to)}${field('Prepared by', m.by)}</div>
+<div class="meta">${field('Unit or cutter', m.unit)}${field('Operation or mission', m.op)}${field('Effective from', m.from)}${field('Effective to', m.to)}${field('Prepared by', m.by)}</div>
 <table><colgroup><col style="width:15%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:13%"></colgroup>
-<thead><tr><th>Net / purpose</th><th class="p">P — Primary</th><th class="a">A — Alternate</th><th class="c">C — Contingency</th><th class="e">E — Emergency</th><th>Remarks</th></tr></thead>
+<thead><tr><th>Net or purpose</th><th class="p">P — Primary</th><th class="a">A — Alternate</th><th class="c">C — Contingency</th><th class="e">E — Emergency</th><th>Remarks</th></tr></thead>
 <tbody>${body}</tbody></table>
 <div class="notes"><div><span>Lost-comms procedure</span>${nl(m.lost || '')}</div><div><span>Schedules and notes</span>${nl(m.notes || '')}</div></div>
 <div class="foot"><span>Generated ${new Date().toISOString().slice(0, 16).replace('T', ' ')}Z</span><span>Unofficial planning form</span></div>
@@ -121,15 +121,15 @@ ${mark}
   }
   $('dlCsv').addEventListener('click', () => download(fileBase() + '.csv', csv(), 'text/csv;charset=utf-8'));
   $('dlHtml').addEventListener('click', () => download(fileBase() + '.html', sheet(), 'text/html;charset=utf-8'));
-  // The desktop app has no print preview, so there it writes a PDF and opens it instead.
+  // The desktop app has no print preview. It writes a PDF and opens it.
   const desktop = window.ccDesktop && typeof window.ccDesktop.savePdf === 'function';
-  if (desktop) $('print').textContent = 'Save as PDF and open';
+  if (desktop) $('print').textContent = 'Save as a PDF and open it';
   $('print').addEventListener('click', () => {
     if (desktop) {
-      $('saved').textContent = 'Making the PDF…';
+      $('saved').textContent = 'PDF in work…';
       window.ccDesktop.savePdf(sheet(), fileBase()).then(
         r => { $('saved').textContent = r && r.saved ? 'PDF saved: ' + r.saved : 'PDF not saved'; },
-        () => { $('saved').textContent = 'Could not make the PDF'; });
+        () => { $('saved').textContent = 'The app cannot make the PDF'; });
       return;
     }
     const old = $('printFrame'); if (old) old.remove();

@@ -1,13 +1,13 @@
 # Cutter Comms Toolkit
 
-Planning aids for shipboard radio: which circuit will work, how far, and why.
+Planning aids for shipboard radio. They show which circuit is satisfactory, the range, and the reason.
 
-- **HF frequency guide** — best HF frequency for a path now and over the next 72 hours, from live space weather.
-- **VHF range** and **UHF line of sight** — reliable range from antenna height, power and atmosphere.
-- **SATCOM antenna pointing** — azimuth and elevation to each MUOS satellite.
-- **Communications plan** — a PACE table that exports to CSV or a printable sheet.
-- **Radio basics** — a short lesson with animations.
+- **HF frequency guide**: the best HF frequency for a path now and for the next 72 hours, from live space weather data.
+- **VHF range** and **UHF line of sight**: the reliable range from antenna height, power and atmosphere.
+- **SATCOM antenna pointing**: the azimuth and elevation to each MUOS satellite.
+- **Communications plan**: a PACE table that you can export as a CSV file or a printable sheet.
+- **Radio basics**: a short lesson with animations.
 
-Everything is static HTML, CSS and JavaScript and runs in the browser. Open `index.html`, or see `about.html` for how the models work and what they leave out.
+The site is static HTML, CSS and JavaScript. All calculations occur in the browser. Open `index.html` to start. Read `about.html` for a description of the models and their limits.
 
-Unofficial. Not a U.S. Coast Guard product. Predictions are planning estimates; confirm with a radio check.
+Unofficial. This is not a U.S. Coast Guard product. The predictions are planning estimates. Do a radio check to make sure that they are correct.

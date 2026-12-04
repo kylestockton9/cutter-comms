@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VHF Range for Cutters</title>
-<meta name="description" content="VHF range between a cutter and shore towers, boats, handhelds and aircraft, using antenna height and live atmospheric refraction.">
-<link rel="stylesheet" href="css/site.css?v=20261126a">
-<link rel="stylesheet" href="css/los.css?v=20261126a">
+<meta name="description" content="VHF range between a cutter and shore towers, boats, handheld radios and aircraft. The tool uses antenna height and atmospheric refraction.">
+<link rel="stylesheet" href="css/site.css?v=20261203a">
+<link rel="stylesheet" href="css/los.css?v=20261203a">
 </head>
 <body>
 <header>
   <div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
   <div>
     <h1>VHF Range</h1>
-    <p>How far VHF will reach, and why — from antenna height, power and today's atmosphere.</p>
+    <p>This page shows the range of VHF and the reason. It uses antenna height, power and the atmosphere.</p>
   </div>
 </header>
 
@@ -29,20 +29,20 @@
       </div>
       <div class="row">
         <div><label for="g1">Antenna gain (dBi)</label><input id="g1" type="number" min="-10" max="20" step="0.5"></div>
-        <div><label for="l1">Cable loss, each end (dB)</label><input id="l1" type="number" min="0" max="20" step="0.5"></div>
+        <div><label for="l1">Cable loss at each end (dB)</label><input id="l1" type="number" min="0" max="20" step="0.5"></div>
       </div>
-      <p class="hint">Heights are typical starting values, not a record of any hull. Enter your own.</p>
+      <p class="hint">The heights are typical values. They are not a record of a specific ship. Enter your own values.</p>
     </div>
 
     <div class="card" id="cFar">
-      <h2><span class="step">2</span> Who you are talking to</h2>
+      <h2><span class="step">2</span> The other station</h2>
       <label for="far">Station</label>
       <select id="far"></select>
       <div class="row">
-        <div><label for="h2">Antenna height / altitude (ft)</label><input id="h2" type="number" min="1" max="60000"></div>
-        <div><label for="p2">Their power (W)</label><input id="p2" type="number" min="0.1" max="1000" step="0.1"></div>
+        <div><label for="h2">Antenna height or altitude (ft)</label><input id="h2" type="number" min="1" max="60000"></div>
+        <div><label for="p2">Power of the other station (W)</label><input id="p2" type="number" min="0.1" max="1000" step="0.1"></div>
       </div>
-      <label for="g2">Their antenna gain (dBi)</label><input id="g2" type="number" min="-10" max="20" step="0.5">
+      <label for="g2">Antenna gain of the other station (dBi)</label><input id="g2" type="number" min="-10" max="20" step="0.5">
     </div>
 
     <div class="card" id="cChan">
@@ -54,25 +54,25 @@
         <div><label for="sens">Receiver sensitivity (dBm)</label><input id="sens" type="number" min="-130" max="-60"></div>
       </div>
       <div class="row">
-        <div><label for="dist">Distance you want to check (nm)</label><input id="dist" type="number" min="0.1" max="500" step="0.5"></div>
+        <div><label for="dist">Distance for the check (nm)</label><input id="dist" type="number" min="0.1" max="500" step="0.5"></div>
         <div><label for="fade">Margin for fading and noise (dB)</label><input id="fade" type="number" min="0" max="40"></div>
       </div>
     </div>
 
     <div class="card" id="cAtm">
       <h2><span class="step">4</span> Atmosphere</h2>
-      <label for="atm">How much the air is bending the signal</label>
+      <label for="atm">How much the air bends the signal</label>
       <select id="atm"></select>
       <div class="row" id="posRow">
         <div><label for="lat">Your latitude</label><input id="lat" placeholder="36 00.0N" autocomplete="off"></div>
         <div><label for="lon">Your longitude</label><input id="lon" placeholder="074 00.0W" autocomplete="off"></div>
       </div>
-      <p class="hint">Standard atmosphere is a normal day and doesn't share your location data. Change it if ranges are clearly longer or shorter than usual, or choose the regional weather download for a reading from today's weather model.</p>
+      <p class="hint">Standard atmosphere is a normal day and does not share your location data. Change it if the ranges are clearly longer or shorter than usual. As an alternative, select the regional weather download to get a value from the current weather model.</p>
       <details class="explain">
-        <summary>What the regional weather download does</summary>
-        <p>How far the signal bends over the horizon depends on temperature and humidity in the lowest few hundred metres of air, which nobody can judge by eye. On most days the difference from a standard atmosphere is about 10% of the radio horizon, so the page assumes standard unless you choose otherwise. The download is there if you want that extra accuracy.</p>
-        <p>It asks for your position in the boxes above, but never sends it. It downloads the same fixed grid for a whole region, 60° of longitude by 30° of latitude (roughly 3,000 by 1,800 nautical miles at mid-latitudes), with a point every 5°. Every unit anywhere in that region sends the identical request, and the nearest point is then picked here in your browser. The weather service can tell which region the request was for and nothing finer.</p>
-        <p>The trade-off is detail: the nearest point can be up to about 200 nautical miles away, so local effects such as a duct near the coast may be missed. Every other setting in the list shares no location data.</p>
+        <summary>How the regional weather download operates</summary>
+        <p>The distance that the signal bends past the horizon depends on the temperature and humidity in the lowest few hundred metres of air. A person cannot see these conditions. On most days the difference from a standard atmosphere is approximately 10% of the radio horizon. Thus the page uses the standard atmosphere unless you select a different setting. Use the download if you want more accuracy.</p>
+        <p>The download uses the position that you enter in the boxes above, but it does not send that position. It gets the same fixed grid for a full region. A region is 60° of longitude by 30° of latitude, which is approximately 3,000 by 1,800 nautical miles at middle latitudes. The grid has a point each 5°. Each unit in that region sends the same request, and your browser then selects the nearest point. The weather service can see the region of the request, and nothing more accurate.</p>
+        <p>The disadvantage is less detail. The nearest point can be as far as approximately 200 nautical miles away, so the download can miss local effects such as a duct near the coast. All the other settings in the list share no location data.</p>
       </details>
     </div>
   </section>
@@ -89,22 +89,22 @@
     </div>
 
     <div class="card" id="cChart">
-      <h2>Signal against distance <span class="right">Select a point to check that distance</span></h2>
-      <div id="chartWrap"><svg id="chart" viewBox="0 0 760 300" role="img" aria-label="Signal margin over receiver sensitivity against distance"></svg><div id="tip"></div></div>
-      <div class="legend"><span><i class="ln sig"></i>Signal over receiver sensitivity, dB</span><span><i class="dotmark"></i>Distance you are checking</span></div>
+      <h2>Signal strength and distance <span class="right">Select a point to do a check at that distance</span></h2>
+      <div id="chartWrap"><svg id="chart" viewBox="0 0 760 300" role="img" aria-label="Signal margin above receiver sensitivity at each distance"></svg><div id="tip"></div></div>
+      <div class="legend"><span><i class="ln sig"></i>Signal above receiver sensitivity, dB</span><span><i class="dotmark"></i>Distance for the check</span></div>
     </div>
 
     <div class="card" id="cTable">
-      <h2>Reliable range by station <span class="right">Select a row to use that station</span></h2>
+      <h2>Reliable range for each station <span class="right">Select a row to use that station</span></h2>
       <table>
-        <thead><tr><th>Station</th><th>Reliable range</th><th class="hide-sm">Radio horizon</th><th class="hide-sm">Share of horizon</th></tr></thead>
+        <thead><tr><th>Station</th><th>Reliable range</th><th class="hide-sm">Radio horizon</th><th class="hide-sm">Part of horizon</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
 
     <div class="card" id="sceneCard">
-      <h2>What the signal is doing <span class="right">Move the slider to try another distance</span></h2>
-      <canvas id="scene" role="img" aria-label="Animated side view of the signal travelling between the two antennas over the curve of the earth"></canvas>
+      <h2>What the signal does <span class="right">Move the slider to see a different distance</span></h2>
+      <canvas id="scene" role="img" aria-label="Animated side view of the signal between the two antennas across the curve of the earth"></canvas>
       <p class="scene-cap" id="sceneCap"></p>
       <label for="distS">Distance between the two stations</label>
       <input id="distS" type="range" min="0.5" max="80" step="0.5" value="20">
@@ -113,13 +113,13 @@
 </main>
 
 <footer>
-  <p><b>What this is.</b> A planning aid, not an official Coast Guard product. Path loss over a smooth sea follows ITU-R P.526 with an effective earth radius taken from the weather model's lowest few hundred metres. It does not include terrain or coastline blockage, superstructure shadowing, interference, or the shallow evaporation duct that sits on the sea surface. Confirm with a radio check.</p>
+  <p><b>About this tool.</b> This is a planning aid. It is not an official Coast Guard product. The path loss across a smooth sea obeys ITU-R P.526. The effective earth radius comes from the atmosphere setting that you select. The tool does not include blockage by terrain or coastline, shadows from the superstructure, interference, or the shallow evaporation duct on the sea surface. Do a radio check to make sure that the result is correct.</p>
 </footer>
 
 <script>
 window.LOS_CFG = {
   key: 'vhf', name: 'VHF', band: [30, 300], power: [25], gain: 3, line: 2,
-  note: 'Shore towers, islands and your own superstructure can block VHF completely on some bearings; this assumes open water all the way.',
+  note: 'Shore towers, islands and your own superstructure can fully block VHF on some bearings. This tool assumes open water for the full path.',
   chans: [
     { id: '16', name: 'Ch 16 — distress and calling (156.800)', f: 156.8, sens: -116 },
     { id: '70', name: 'Ch 70 — DSC (156.525)', f: 156.525, sens: -116 },
@@ -135,19 +135,19 @@ window.LOS_CFG = {
   ],
   far: [
     { id: 'tower', name: 'Shore tower (Rescue 21 type)', h: 300, p: 50, g: 6 },
-    { id: 'cutter', name: 'Another cutter', h: 100, p: 25, g: 3 },
+    { id: 'cutter', name: 'Other cutter', h: 100, p: 25, g: 3 },
     { id: 'wpb', name: 'Patrol boat', h: 40, p: 25, g: 3 },
     { id: 'boat', name: 'Small boat', h: 10, p: 25, g: 3 },
-    { id: 'low', name: 'Small boat on low power', h: 10, p: 1, g: 3 },
-    { id: 'hh', name: 'Handheld on deck', h: 6, p: 5, g: 0 },
+    { id: 'low', name: 'Small boat at low power', h: 10, p: 1, g: 3 },
+    { id: 'hh', name: 'Handheld radio on deck', h: 6, p: 5, g: 0 },
     { id: 'helo', name: 'Helicopter at 500 ft', h: 500, p: 10, g: 0 },
     { id: 'helo15', name: 'Helicopter at 1,500 ft', h: 1500, p: 10, g: 0 },
     { id: 'fw', name: 'Fixed-wing at 5,000 ft', h: 5000, p: 10, g: 0 }
   ]
 };
 </script>
-<script src="js/los-scene.js?v=20261126a"></script>
-<script src="js/los.js?v=20261126a"></script>
-<script src="js/nav.js?v=20261126a"></script>
+<script src="js/los-scene.js?v=20261203a"></script>
+<script src="js/los.js?v=20261203a"></script>
+<script src="js/nav.js?v=20261203a"></script>
 </body>
 </html>

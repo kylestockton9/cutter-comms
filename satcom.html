@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SATCOM Antenna Pointing Calculator</title>
-<meta name="description" content="Azimuth and elevation look angles from your position to the MUOS satellite constellation.">
-<link rel="stylesheet" href="vendor/leaflet.min.css?v=20261126a">
+<meta name="description" content="Azimuth and elevation look angles from your position to the MUOS satellites.">
+<link rel="stylesheet" href="vendor/leaflet.min.css?v=20261203a">
 <style>
   :root {
     --bg: #07111f; --panel: #0d1b2e; --panel-2: #12243c; --line: #1e3654;
@@ -129,11 +129,11 @@
 <main>
   <div id="inputs">
     <section class="card">
-      <h2><span class="step">1</span> Choose satellite</h2>
+      <h2><span class="step">1</span> Select a satellite</h2>
       <div class="sats" id="sats"></div>
       <div class="custom">
         <span>Other slot:</span>
-        <input id="customLon" placeholder="e.g. 24 W" aria-label="Custom satellite longitude">
+        <input id="customLon" placeholder="Example: 24 W" aria-label="Custom satellite longitude">
       </div>
       <div class="echo" id="customEcho"></div>
     </section>
@@ -153,23 +153,23 @@
         </div>
       </div>
       <div style="margin-top:8px">
-        <label for="varDeg">Magnetic variation (optional, from chart)</label>
+        <label for="varDeg">Magnetic variation (optional, from the chart)</label>
         <div class="var">
-          <input id="varDeg" placeholder="e.g. 11.5" inputmode="decimal" autocomplete="off">
+          <input id="varDeg" placeholder="Example: 11.5" inputmode="decimal" autocomplete="off">
           <select id="varDir" aria-label="Variation direction"><option>W</option><option>E</option></select>
         </div>
       </div>
-      <p class="hint">Accepts decimal degrees (36.853, -75.5), degrees + decimal minutes (36 51.2 N) or D M S. Or click the map to drop a pin.</p>
+      <p class="hint">Enter decimal degrees (36.853, -75.5), degrees and decimal minutes (36 51.2 N), or degrees, minutes and seconds. As an alternative, click the map to set a pin.</p>
     </section>
   </div>
 
   <section class="card" id="mapCard">
-    <h2>Drop a pin</h2>
+    <h2>Set a pin on the map</h2>
     <div class="mapwrap"><div id="map"></div></div>
   </section>
 
   <section class="card" id="results" aria-live="polite">
-    <h2>Pointing solution</h2>
+    <h2>Antenna pointing angles</h2>
     <div class="readouts">
       <div class="ro"><div class="k">Azimuth</div><div class="v" id="azV">—</div><div class="s" id="azS"></div></div>
       <div class="ro"><div class="k">Elevation</div><div class="v" id="elV">—</div><div class="s" id="elS"></div></div>
@@ -184,18 +184,18 @@
   </section>
 
   <section class="card" id="sceneCard">
-    <canvas id="scene" role="img" aria-label="Animation of a cutter transmitting to the selected satellite"></canvas>
+    <canvas id="scene" role="img" aria-label="Animation of a cutter that transmits to the selected satellite"></canvas>
   </section>
 </main>
 
 <footer>
-  Unofficial planning aid — not affiliated with or endorsed by the U.S. Coast Guard or U.S. Space Force.
-  Uses publicly reported nominal geostationary slots and a spherical-Earth model; MUOS spacecraft fly slightly inclined
-  orbits, so true look angles drift a few degrees over the day. Verify against current SATCOM guidance. All calculations run in your browser; your position is never transmitted.
+  Unofficial planning aid. The U.S. Coast Guard and the U.S. Space Force have no connection with this tool and did not approve it.
+  The tool uses nominal geostationary slots from public reports and a spherical-earth model. MUOS satellites have orbits with a small
+  inclination, so the true look angles change a few degrees during the day. Compare the results with current SATCOM instructions. All calculations occur in your browser. The page does not transmit your position.
 </footer>
 
-<script src="vendor/leaflet.min.js?v=20261126a"></script>
-<script src="js/land.js?v=20261126a"></script>
+<script src="vendor/leaflet.min.js?v=20261203a"></script>
+<script src="js/land.js?v=20261203a"></script>
 <script>
 (() => {
   'use strict';
@@ -274,7 +274,7 @@
     echo.className = 'echo' + (Number.isNaN(v) ? ' err' : '');
     if (v === null) { echo.textContent = ''; return; }
     if (Number.isNaN(v)) { echo.textContent = 'Enter a longitude such as 105 W or -105'; return; }
-    echo.textContent = `Using geostationary slot at ${fmtLon(v)}`;
+    echo.textContent = `The geostationary slot at ${fmtLon(v)} is in use`;
     state.satId = 'custom'; state.satLon = v; update();
   });
 
@@ -290,7 +290,7 @@
     const echo = $(id + 'Echo'), bad = Number.isNaN(v);
     $(id).classList.toggle('invalid', bad);
     echo.className = 'echo' + (bad ? ' err' : '');
-    echo.textContent = v === null ? '' : bad ? (isLat ? 'Not a valid latitude' : 'Not a valid longitude')
+    echo.textContent = v === null ? '' : bad ? (isLat ? 'This latitude is not valid' : 'This longitude is not valid')
       : `${Math.abs(v).toFixed(4)}° ${isLat ? (v < 0 ? 'S' : 'N') : (v < 0 ? 'W' : 'E')}`;
   }
   function setPos(lat, lon, pan) {
@@ -324,7 +324,7 @@
     pin.on('dragend', () => { const p = pin.getLatLng(); setPos(p.lat, p.lng); });
     map.on('click', e => setPos(e.latlng.lat, e.latlng.lng));
   } else {
-    $('map').innerHTML = '<p class="hint" style="padding:16px">Map could not be loaded (offline?). Enter your position manually — the calculator still works.</p>';
+    $('map').innerHTML = '<p class="hint" style="padding:16px">The map is not available. The page is possibly offline. Enter your position manually. The calculator continues to operate.</p>';
   }
 
   function footprint(satLon) {
@@ -380,17 +380,17 @@
     });
 
     $('azV').innerHTML = sol.overhead ? 'N/A' : `${sol.az.toFixed(1)}°<sup>T</sup>`;
-    $('azS').textContent = sol.overhead ? 'Satellite is at zenith'
+    $('azS').textContent = sol.overhead ? 'The satellite is at the zenith'
       : state.variation === null ? 'True bearing'
       : `${(((sol.az - state.variation) % 360 + 360) % 360).toFixed(1)}° magnetic`;
     $('elV').textContent = `${sol.el.toFixed(1)}°`;
-    $('elS').textContent = vis ? 'Above horizon' : 'Below horizon';
+    $('elS').textContent = vis ? 'Above the horizon' : 'Below the horizon';
 
     const st = $('status');
     st.className = 'status ' + elClass(sol.el);
-    st.textContent = !vis ? `No line of sight — ${state.satLabel} (${fmtLon(state.satLon)}) is below your horizon. Pick another satellite.`
-      : sol.el < 10 ? 'Marginal look angle — expect blockage from superstructure, terrain and sea-surface multipath.'
-      : 'Clear look angle. Point the antenna to the azimuth and elevation above.';
+    st.textContent = !vis ? `No line of sight. ${state.satLabel} (${fmtLon(state.satLon)}) is below your horizon. Select a different satellite.`
+      : sol.el < 10 ? 'Marginal look angle. The superstructure, terrain and multipath from the sea surface can block the signal.'
+      : 'Clear look angle. Point the antenna to the azimuth and elevation shown above.';
     $('dSat').textContent = `${state.satLabel} @ ${fmtLon(state.satLon)}`;
     $('dPos').textContent = `${fmtDDM(state.lat, true)}, ${fmtDDM(state.lon, false)}`;
     $('dRange').textContent = `${Math.round(sol.range).toLocaleString()} km (${Math.round(sol.range / 1.852).toLocaleString()} NM)`;
@@ -616,6 +616,6 @@
   window.__muos = { look, parseCoord };
 })();
 </script>
-<script src="js/nav.js?v=20261126a"></script>
+<script src="js/nav.js?v=20261203a"></script>
 </body>
 </html>
