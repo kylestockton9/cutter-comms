@@ -189,6 +189,11 @@
   document.getElementById('chanH').textContent = TEXT[band].head;
   document.getElementById('chLab').textContent = TEXT[band].lab;
   const f = document.getElementById('f'); f.min = BANDS[band].band[0]; f.max = BANDS[band].band[1];
+  // Following a link to the other band on this same page only changes the address, so reload for it.
+  window.addEventListener('hashchange', () => {
+    const h = location.hash.replace('#', '').toLowerCase();
+    if (BANDS[h] && h !== band) location.reload();
+  });
   document.querySelectorAll('[data-band]').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.band === band);
     b.addEventListener('click', () => {
