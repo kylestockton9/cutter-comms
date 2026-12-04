@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cutter Comms Toolkit</title>
 <meta name="description" content="HF, VHF, UHF and SATCOM planning tools for USCG cutters.">
-<link rel="stylesheet" href="css/site.css?v=20261203b">
+<link rel="stylesheet" href="css/site.css?v=20261203c">
 <style>
   main.home { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 1100px; }
   a.tool { display: block; text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
@@ -37,17 +37,11 @@
     <p>The best HF frequency for a circuit right now and over the next 72 hours, based on live space weather. Each frequency comes with the reason it will or won't work.</p>
     <span class="go">Open HF guide →</span>
   </a>
-  <a class="card tool" href="vhf.html">
-    <div class="band">118–174 MHz</div>
-    <h3>VHF range</h3>
-    <p>How far VHF-FM reaches between your antenna and a shore tower, boat, handheld or aircraft, with the atmosphere taken into account.</p>
-    <span class="go">Open VHF range →</span>
-  </a>
-  <a class="card tool" href="uhf.html">
-    <div class="band">225–400 MHz</div>
-    <h3>UHF line of sight</h3>
-    <p>Line-of-sight range for UHF air-to-surface and surface-to-surface circuits, from antenna height and aircraft altitude.</p>
-    <span class="go">Open UHF LOS →</span>
+  <a class="card tool" href="los.html">
+    <div class="band">118–400 MHz</div>
+    <h3>VHF and UHF range</h3>
+    <p>How far VHF or UHF line of sight reaches between your antenna and a shore tower, boat, handheld or aircraft, from antenna height, power and the atmosphere.</p>
+    <span class="go">Open VHF / UHF range →</span>
   </a>
   <a class="card tool" href="satcom.html">
     <div class="band">UHF SATCOM</div>
@@ -74,6 +68,6 @@
 <footer>
   <p><b>Unofficial planning aids.</b> Not an official Coast Guard product. Everything is calculated in your browser. Back up any prediction with a radio check, and follow your comms plan and local guidance.</p>
 </footer>
-<script src="js/nav.js?v=20261203b"></script>
+<script src="js/nav.js?v=20261203c"></script>
 </body>
 </html>

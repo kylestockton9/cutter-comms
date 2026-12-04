@@ -3,8 +3,7 @@
   const PAGES = [
     ['index.html', 'Home'],
     ['hf.html', 'HF'],
-    ['vhf.html', 'VHF'],
-    ['uhf.html', 'UHF LOS'],
+    ['los.html', 'VHF / UHF'],
     ['satcom.html', 'SATCOM'],
     ['plan.html', 'Comms plan'],
     ['learn.html', 'Learn']

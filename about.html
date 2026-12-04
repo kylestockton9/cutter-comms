@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How This Site Works</title>
 <meta name="description" content="Technical description of the models, data sources and code behind the Cutter Comms Toolkit.">
-<link rel="stylesheet" href="css/site.css?v=20261203b">
+<link rel="stylesheet" href="css/site.css?v=20261203c">
 <style>
   main.tech { grid-template-columns: minmax(0, 1fr); max-width: 940px; }
   .toc { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -60,7 +60,7 @@
         <tr><td><code>js/engine.js</code></td><td>31 KB</td><td>HF propagation engine. It never touches the DOM, so it also runs under Node for testing.</td></tr>
         <tr><td><code>js/refdata.js</code></td><td>186 KB</td><td>CCIR foF2 and M(3000)F2 coefficients (base64 Float32) and IGRF-14 coefficients.</td></tr>
         <tr><td><code>js/app.js</code></td><td>36 KB</td><td>HF page: inputs, live data, table, 24-hour chart, map.</td></tr>
-        <tr><td><code>js/los.js</code></td><td>25 KB</td><td>VHF and UHF pages. One script, configured per page.</td></tr>
+        <tr><td><code>js/los.js</code></td><td>25 KB</td><td>VHF and UHF page. One script, with a set of presets for each band.</td></tr>
         <tr><td><code>js/hf-scene.js</code>, <code>js/los-scene.js</code></td><td>12, 13 KB</td><td>Canvas animations.</td></tr>
         <tr><td><code>js/land.js</code></td><td>781 KB</td><td>Natural Earth 1:50m coastlines rounded to 0.01°, plus a Leaflet basemap helper.</td></tr>
         <tr><td><code>vendor/leaflet.min.js</code></td><td>147 KB</td><td>Leaflet 1.9.4, bundled locally. The only third-party library.</td></tr>
@@ -68,7 +68,7 @@
         <tr><td><code>satcom.html</code></td><td>32 KB</td><td>Self-contained. Its script and styles are inline.</td></tr>
       </tbody>
     </table></div>
-    <p>Settings are kept in <code>localStorage</code> under <code>hfprop.cfg</code> (HF inputs), <code>hfprop.sw</code> (last space weather), <code>cc.vhf</code>, <code>cc.uhf</code> and <code>cc.pace</code>. Nothing else is stored. Clearing the site data resets everything.</p>
+    <p>Settings are kept in <code>localStorage</code> under <code>hfprop.cfg</code> (HF inputs), <code>hfprop.sw</code> (last space weather), <code>cc.vhf</code>, <code>cc.uhf</code>, <code>cc.los.band</code> (which band was last open) and <code>cc.pace</code>. Nothing else is stored. Clearing the site data resets everything.</p>
   </section>
 
   <section class="card" id="data">
@@ -209,6 +209,6 @@ range     = sqrt( Rₑ² + Rₛ² − 2 Rₑ Rₛ cos γ )</code></pre>
 <footer>
   <p><b>Unofficial.</b> This page describes the site as it was built. It is not a specification or an official Coast Guard document.</p>
 </footer>
-<script src="js/nav.js?v=20261203b"></script>
+<script src="js/nav.js?v=20261203c"></script>
 </body>
 </html>

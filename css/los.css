@@ -1,4 +1,13 @@
-/* VHF / UHF line-of-sight pages */
+/* VHF / UHF line-of-sight page */
+header { flex-wrap: wrap; }
+.band { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { background: var(--panel-2); color: var(--muted); border: 0; padding: 9px 18px; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { color: #fff; }
+.seg button[aria-pressed="true"] { background: #132c47; color: #fff; box-shadow: 0 0 0 1px var(--signal) inset; }
+.seg button:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+@media (max-width: 640px) { .band { margin-left: 0; width: 100%; } }
 #chartWrap { position: relative; }
 #chart { width: 100%; height: auto; display: block; cursor: crosshair; }
 #chart text { fill: var(--muted); font: 14px system-ui, sans-serif; }
