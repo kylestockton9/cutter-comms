@@ -8,7 +8,9 @@
 <link rel="stylesheet" href="css/site.css?v=20261203c">
 <style>
   /* Five tiles: three across the top, two wider ones underneath, so no row is left with a gap. */
-  main.home { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 1100px; }
+  main.home { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr; align-items: stretch; max-width: 1100px; }
+  a.tool { display: flex; flex-direction: column; }
+  main.home a.tool .go { margin-top: auto; padding-top: 12px; }
   main.home > a.tool { grid-column: span 2; }
   main.home > a.tool:nth-child(n+4) { grid-column: span 3; }
   @media (max-width: 860px) {
@@ -20,7 +22,7 @@
     main.home { grid-template-columns: minmax(0, 1fr); }
     main.home > a.tool, main.home > a.tool:nth-child(n+4), main.home > a.tool:last-child { grid-column: span 1; }
   }
-  a.tool { display: block; text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
+  a.tool { text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
   a.tool:hover { border-color: var(--signal); transform: translateY(-2px); }
   a.tool:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
   a.tool .band { font: 600 12px var(--mono); color: var(--signal); letter-spacing: .08em; }
