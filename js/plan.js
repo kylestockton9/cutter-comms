@@ -2,6 +2,19 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
+
+  // Warning that has to be dismissed before the page can be used. It shows on every load,
+  // and again if the browser brings the page back from its back/forward cache.
+  function warn() {
+    const d = $('caution');
+    if (!d || typeof d.showModal !== 'function' || d.open) return;
+    d.showModal();
+    d.querySelector('.ok').focus();
+  }
+  document.querySelectorAll('#caution button').forEach(b => b.addEventListener('click', () => $('caution').close()));
+  window.addEventListener('pageshow', e => { if (e.persisted) warn(); });
+  warn();
+
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const COLS = ['net', 'p', 'a', 'c', 'e', 'rem'];
   const HEAD = ['Net or purpose', 'Primary', 'Alternate', 'Contingency', 'Emergency', 'Remarks'];

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cutter Comms Toolkit</title>
 <meta name="description" content="HF, VHF, UHF and SATCOM planning tools for USCG cutters.">
-<link rel="stylesheet" href="css/site.css?v=20261203c">
+<link rel="stylesheet" href="css/site.css?v=20261224a">
 <style>
   /* Five tiles: three across the top, two wider ones underneath, so no row is left with a gap. */
   main.home { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr; align-items: stretch; max-width: 1100px; }
@@ -22,17 +22,16 @@
     main.home { grid-template-columns: minmax(0, 1fr); }
     main.home > a.tool, main.home > a.tool:nth-child(n+4), main.home > a.tool:last-child { grid-column: span 1; }
   }
-  a.tool { text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
-  a.tool:hover { border-color: var(--signal); transform: translateY(-2px); }
-  a.tool:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-  a.tool .band { font: 600 12px var(--mono); color: var(--signal); letter-spacing: .08em; }
-  a.tool h3 { margin: 6px 0 6px; font-size: 19px; }
-  a.tool p { margin: 0; color: var(--muted); font-size: 14px; }
-  a.tool .go { display: inline-block; margin-top: 12px; font-size: 13px; color: var(--signal); }
-  .nerds { max-width: 1100px; margin: 4px auto 0; padding: 0 16px; text-align: center; font-size: 13.5px; }
-  .nerds a { color: var(--muted); text-decoration: none; border-bottom: 1px dashed var(--line); padding-bottom: 2px; }
-  .nerds a:hover { color: var(--signal); border-bottom-color: var(--signal); }
-  .nerds a:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  a.tool { text-decoration: none; color: var(--text); border-top: 4px solid var(--blue); }
+  a.tool .band { font: 600 15px var(--display); color: var(--blue); }
+  a.tool h3 { margin: 4px 0 6px; font-size: 22px; line-height: 1.2; }
+  a.tool p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  a.tool .go { display: block; font: 15px var(--display); color: var(--signal); }
+  a.tool:hover .go { text-decoration: underline; }
+  .nerds { max-width: 1100px; margin: 4px auto 0; padding: 0 16px; font-size: 13.5px; }
+  .nerds a { text-decoration: none; }
+  .nerds a:hover { text-decoration: underline; }
+  footer { max-width: 1100px; }
 </style>
 </head>
 <body>
@@ -49,39 +48,39 @@
     <div class="band">2–30 MHz</div>
     <h3>HF frequency guide</h3>
     <p>The best HF frequency for a circuit right now and over the next 72 hours, based on live space weather. Each frequency comes with the reason it will or won't work.</p>
-    <span class="go">Open HF guide →</span>
+    <span class="go">Open HF guide</span>
   </a>
   <a class="card tool" href="los.html">
     <div class="band">118–400 MHz</div>
     <h3>VHF and UHF range</h3>
     <p>How far VHF or UHF line of sight reaches between your antenna and a shore tower, boat, handheld or aircraft, from antenna height, power and the atmosphere.</p>
-    <span class="go">Open VHF / UHF range →</span>
+    <span class="go">Open VHF / UHF range</span>
   </a>
   <a class="card tool" href="satcom.html">
     <div class="band">UHF SATCOM</div>
     <h3>SATCOM antenna pointing</h3>
     <p>Azimuth and elevation from your position to each MUOS satellite, for pointing a directional antenna.</p>
-    <span class="go">Open SATCOM pointing →</span>
+    <span class="go">Open SATCOM pointing</span>
   </a>
   <a class="card tool" href="plan.html">
     <div class="band">PACE</div>
     <h3>Communications plan</h3>
     <p>Fill in a primary, alternate, contingency and emergency method for each net, then download the plan as a spreadsheet or a printable sheet.</p>
-    <span class="go">Open comms plan →</span>
+    <span class="go">Open comms plan</span>
   </a>
   <a class="card tool" href="learn.html">
     <div class="band">15-minute lesson</div>
     <h3>Radio basics</h3>
     <p>How HF, VHF, UHF and SATCOM signals get from one place to another, with animations. Read it once and the numbers on the other pages make more sense.</p>
-    <span class="go">Open the lesson →</span>
+    <span class="go">Open the lesson</span>
   </a>
 </main>
 
-<p class="nerds"><a href="about.html">Site details for nerds →</a></p>
+<p class="nerds"><a href="about.html">Site details for nerds</a></p>
 
 <footer>
   <p><b>Unofficial planning aids.</b> Not an official Coast Guard product. Everything is calculated in your browser. Back up any prediction with a radio check, and follow your comms plan and local guidance.</p>
 </footer>
-<script src="js/nav.js?v=20261203c"></script>
+<script src="js/nav.js?v=20261224a"></script>
 </body>
 </html>

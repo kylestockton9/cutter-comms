@@ -9,7 +9,10 @@
   if (!cv) return;
   const ctx = cv.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COL = { good: '#5fd4ff', fair: '#fbbf24', poor: '#fb923c', closed: '#f87171' };
+  // The picture shows the day and night ends of the path, so the sky stays dark and these
+  // are lighter versions of the page's status colours, readable on it.
+  const COL = { good: '#8CCBFA', fair: '#F2C14E', poor: '#F59A56', closed: '#FF8F82' };
+  const FACE = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
   let W = 0, H = 0, st = null, stars = [], G = null, path = null;
 
   function resize() {
@@ -80,8 +83,8 @@
     const hull = new Path2D(); hull.moveTo(-102, -22); hull.lineTo(110, -26); hull.quadraticCurveTo(100, -6, 84, 10); hull.lineTo(-94, 10); hull.closePath();
     ctx.fillStyle = '#f4f7fa'; ctx.fill(hull);
     ctx.save(); ctx.clip(hull);
-    ctx.fillStyle = '#e8452c'; ctx.beginPath(); ctx.moveTo(60, -28); ctx.lineTo(76, -28); ctx.lineTo(58, 12); ctx.lineTo(42, 12); ctx.fill();
-    ctx.fillStyle = '#1f55a8'; ctx.beginPath(); ctx.moveTo(80, -28); ctx.lineTo(85, -28); ctx.lineTo(67, 12); ctx.lineTo(62, 12); ctx.fill();
+    ctx.fillStyle = '#D9381E'; ctx.beginPath(); ctx.moveTo(60, -28); ctx.lineTo(76, -28); ctx.lineTo(58, 12); ctx.lineTo(42, 12); ctx.fill();
+    ctx.fillStyle = '#0B3A66'; ctx.beginPath(); ctx.moveTo(80, -28); ctx.lineTo(85, -28); ctx.lineTo(67, 12); ctx.lineTo(62, 12); ctx.fill();
     ctx.restore(); ctx.restore();
   }
   function tower(x, y, rot, k) {
@@ -93,7 +96,7 @@
     ctx.lineWidth = 1.4; ctx.beginPath();
     for (let i = 0; i < 5; i++) { const y0 = -8 - i * 17, w = 9 - i * 1.7; ctx.moveTo(20 - w, y0); ctx.lineTo(20 + w, y0 - 17 * .55); ctx.moveTo(20 + w, y0); ctx.lineTo(20 - w, y0 - 17 * .55); }
     ctx.stroke();
-    ctx.fillStyle = '#ff5a36'; ctx.beginPath(); ctx.arc(20, -94, 3, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#D9381E'; ctx.beginPath(); ctx.arc(20, -94, 3, 0, 6.3); ctx.fill();
     ctx.restore();
   }
   function arcBand(h, width, colour, a0, a1) {
@@ -104,8 +107,9 @@
     ctx.beginPath(); ctx.arc(G.cx, G.cy, G.Rp + h, -Math.PI / 2 - G.th * 1.6, -Math.PI / 2 + G.th * 1.6); ctx.stroke();
   }
   function label(text, x, y, colour, align) {
-    ctx.font = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif'; ctx.textAlign = align || 'left';
-    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,12,22,.85)'; ctx.strokeText(text, x, y);
+    ctx.font = '600 14px ' + FACE; ctx.textAlign = align || 'left';
+    if (align === 'center') { const w = ctx.measureText(text).width / 2 + 6; x = Math.max(w, Math.min(W - w, x)); }   // keep it inside the picture
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,26,44,.85)'; ctx.strokeText(text, x, y);
     ctx.fillStyle = colour; ctx.fillText(text, x, y);
   }
 
@@ -113,11 +117,11 @@
     if (!G) return;
     const t = now / 1000, dA = st && st.dayA ? 1 : 0, dB = st && st.dayB ? 1 : 0;
     // Sky: night base, daylight washed in from whichever end is sunlit
-    ctx.fillStyle = '#050c16'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#081A2C'; ctx.fillRect(0, 0, W, H);
     const day = ctx.createLinearGradient(0, 0, W, 0);
     day.addColorStop(0, `rgba(40,110,180,${.55 * dA})`); day.addColorStop(1, `rgba(40,110,180,${.55 * dB})`);
     ctx.fillStyle = day; ctx.fillRect(0, 0, W, H);
-    const fade = ctx.createLinearGradient(0, 0, 0, H); fade.addColorStop(0, 'rgba(5,12,22,.75)'); fade.addColorStop(.75, 'rgba(5,12,22,0)');
+    const fade = ctx.createLinearGradient(0, 0, 0, H); fade.addColorStop(0, 'rgba(8,26,44,.75)'); fade.addColorStop(.75, 'rgba(8,26,44,0)');
     ctx.fillStyle = fade; ctx.fillRect(0, 0, W, H);
     for (const s of stars) {
       const d = dA + (dB - dA) * (s.x / W), a = (1 - d) * (.45 + .4 * Math.sin(t * 1.3 + s.p));
@@ -132,24 +136,24 @@
       ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(sx, sy, 11, 0, 6.3); ctx.fill();
     } else {
       ctx.fillStyle = '#dfe6ee'; ctx.beginPath(); ctx.arc(W * .5, 32, 10, 0, 6.3); ctx.fill();
-      ctx.fillStyle = '#050c16'; ctx.beginPath(); ctx.arc(W * .5 + 5, 29, 9, 0, 6.3); ctx.fill();
+      ctx.fillStyle = '#081A2C'; ctx.beginPath(); ctx.arc(W * .5 + 5, 29, 9, 0, 6.3); ctx.fill();
     }
     // Ionosphere: F2 always there (thinner at night), E and D only in daylight
-    arcBand(G.hF, G.band, 'rgba(95,212,255,A)', dA ? .30 : .13, dB ? .30 : .13);
+    arcBand(G.hF, G.band, 'rgba(140,203,250,A)', dA ? .30 : .13, dB ? .30 : .13);
     arcBand(G.hE, G.band * .45, 'rgba(160,200,255,A)', dA * .2, dB * .2);
-    arcBand(G.hD, G.band * .6, 'rgba(255,90,54,A)', dA * .26, dB * .26);
+    arcBand(G.hD, G.band * .6, 'rgba(226,88,62,A)', dA * .26, dB * .26);
     const lx = W - 10, ly = h => pt(G.th * 1.18, h).y + 4;
-    label('F2 layer', lx, ly(G.hF), '#bfe9ff', 'right');
+    label('F2 layer', lx, ly(G.hF), '#D3EAFC', 'right');
     if (dA || dB) { label('E layer', lx, ly(G.hE), '#c7d8f2', 'right'); label('D layer (absorbs)', lx, ly(G.hD), '#ffb09e', 'right'); }
 
     // Sea
-    ctx.fillStyle = '#0b2a44'; ctx.beginPath(); ctx.arc(G.cx, G.cy, G.Rp, 0, 6.3); ctx.fill();
-    ctx.strokeStyle = 'rgba(95,212,255,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(G.cx, G.cy, G.Rp, -Math.PI / 2 - G.th * 1.6, -Math.PI / 2 + G.th * 1.6); ctx.stroke();
+    ctx.fillStyle = '#0F3A5F'; ctx.beginPath(); ctx.arc(G.cx, G.cy, G.Rp, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = 'rgba(140,203,250,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(G.cx, G.cy, G.Rp, -Math.PI / 2 - G.th * 1.6, -Math.PI / 2 + G.th * 1.6); ctx.stroke();
     const k = Math.max(.3, Math.min(.46, W / 1500));
     const a = pt(-G.th, 0), b = pt(G.th, 0), bob = reduced ? 0 : Math.sin(t * 1.1) * 1.2;
     ship(a.x - 6, a.y + bob + 2, -G.th + (reduced ? 0 : Math.sin(t * .9) * .02), k, 1);
     if (st && st.farShip) ship(b.x + 6, b.y - bob + 2, G.th, k, -1); else tower(b.x, b.y + 2, G.th, k * 1.05);
-    if (st) { ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#8aa0ba'; ctx.fillText(st.dist + ' · not to scale', G.cx, H - 12); }
+    if (st) { ctx.font = '14px ' + FACE; ctx.textAlign = 'center'; ctx.fillStyle = '#C6D3DF'; ctx.fillText(st.dist + ' · not to scale', G.cx, H - 12); }
 
     // The signal
     if (!st || !path || path.pts.length < 2) return;

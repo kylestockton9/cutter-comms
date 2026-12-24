@@ -3,6 +3,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const H = 3600000;
 
   // ---------- Presets ----------
@@ -328,7 +329,7 @@
       if (last && last.key === key) { last.end = h.t + H; last.rel = Math.min(last.rel, pickR.rel); }
       else blocks.push({ key, start: h.t, end: h.t + H, rel: pickR ? pickR.rel : 0 });
     }
-    $('sched').innerHTML = '<li style="display:block;color:var(--muted);font-size:12px">Plan for the next 24 hours (Zulu). Stay on each frequency until the next change:</li>' +
+    $('sched').innerHTML = '<li style="display:block;color:var(--muted);font-size:12.5px">Plan for the next 24 hours (Zulu). Stay on each frequency until the next change:</li>' +
       blocks.map(b => `<li><span class="t">${b.end - b.start >= 24 * H ? 'All 24 hours' : hhZ(b.start) + '–' + hhZ(b.end)}</span><span class="f">${b.key ? fq(b.key) : '—'}</span><span>${b.key ? pill(b.rel >= 0.8 ? 'good' : b.rel >= 0.5 ? 'fair' : 'poor') : pill('closed') + ' nothing in the HF band is reliable'}</span></li>`).join('');
   }
 
@@ -351,15 +352,15 @@
     const y = f => T + (30 - f) * ch;
     let s = '';
     hours.forEach((h, i) => h.cells.forEach(c => {
-      s += `<rect class="cell" x="${(L + i * cw + 0.5).toFixed(1)}" y="${(y(c.f) + 0.5).toFixed(1)}" width="${(cw - 1).toFixed(1)}" height="${(ch - 1).toFixed(1)}" rx="1.5" fill="${col(c.rel)}" data-i="${i}" data-f="${c.f}"/>`;
+      s += `<rect class="cell" x="${(L + i * cw + 0.5).toFixed(1)}" y="${(y(c.f) + 0.5).toFixed(1)}" width="${(cw - 1).toFixed(1)}" height="${(ch - 1).toFixed(1)}" fill="${col(c.rel)}" data-i="${i}" data-f="${c.f}"/>`;
     }));
     for (let f = 5; f <= 30; f += 5) s += `<text x="${L - 6}" y="${(y(f) + ch / 2 + 4).toFixed(1)}" text-anchor="end">${f}</text>`;
     s += `<text x="${L - 6}" y="${(y(2) + ch / 2 + 4).toFixed(1)}" text-anchor="end">2</text>`;
     hours.forEach((h, i) => { if (i % 3 === 0) s += `<text x="${(L + i * cw + cw / 2).toFixed(1)}" y="${Ht - 8}" text-anchor="middle">${hhZ(h.t).slice(0, 2)}Z</text>`; });
     const pts = hours.map((h, i) => `${(L + i * cw + cw / 2).toFixed(1)},${(y(Math.min(30.5, Math.max(1.5, h.muf))) + ch).toFixed(1)}`).join(' ');
-    s += `<polyline points="${pts}" fill="none" stroke="#07111f" stroke-width="5" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<polyline points="${pts}" fill="none" stroke="var(--panel)" stroke-width="5" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/>`;
     const sel = Math.floor(ms / H) * H === hours[0].t ? 0 : -1;
-    if (sel >= 0) s += `<rect x="${L}" y="${T}" width="${cw.toFixed(1)}" height="${(29 * ch).toFixed(1)}" fill="none" stroke="var(--stripe)" stroke-width="2" rx="3" pointer-events="none"/>`;
+    if (sel >= 0) s += `<rect x="${L}" y="${T}" width="${cw.toFixed(1)}" height="${(29 * ch).toFixed(1)}" fill="none" stroke="var(--stripe)" stroke-width="2" pointer-events="none"/>`;
     const svg = $('heat'); svg.innerHTML = s; svg._hours = hours;
   }
   (function heatEvents() {
@@ -387,8 +388,8 @@
       CC_BASEMAP(map);
       const ic = c => L.divIcon({ className: '', html: `<div class="pin ${c}"></div>`, iconSize: [16, 16], iconAnchor: [8, 8] });
       mA = L.marker([0, 0], { icon: ic('') }).addTo(map); mB = L.marker([0, 0], { icon: ic('b') }).addTo(map);
-      line = L.polyline([], { color: '#5fd4ff', weight: 2 }).addTo(map);
-      night = L.polygon([], { stroke: false, fillColor: '#000', fillOpacity: 0.26, interactive: false }).addTo(map);
+      line = L.polyline([], { color: cssVar('--signal'), weight: 2.5 }).addTo(map);
+      night = L.polygon([], { stroke: false, fillColor: cssVar('--blue'), fillOpacity: 0.18, interactive: false }).addTo(map);
       map.on('click', e => {
         const lat = e.latlng.lat, lon = ((e.latlng.lng + 540) % 360) - 180;
         if (pick === 'A') { st.latA = fmtCoord(lat, true); st.lonA = fmtCoord(lon, false); }

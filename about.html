@@ -5,29 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How This Site Works</title>
 <meta name="description" content="Technical description of the models, data sources and code behind the Cutter Comms Toolkit.">
-<link rel="stylesheet" href="css/site.css?v=20261203c">
+<link rel="stylesheet" href="css/site.css?v=20261224a">
 <style>
   main.tech { grid-template-columns: minmax(0, 1fr); max-width: 940px; }
-  .toc { display: flex; flex-wrap: wrap; gap: 8px; }
-  .toc a { color: var(--text); text-decoration: none; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); }
-  .toc a:hover { border-color: var(--signal); }
   .tech section { scroll-margin-top: 60px; }
-  .tech h3 { margin: 0 0 8px; font-size: 20px; color: #fff; }
-  .tech h4 { margin: 18px 0 6px; font-size: 15px; color: #fff; }
+  .tech h3 { margin: 0 0 8px; font-size: 22px; line-height: 1.2; }
+  .tech h4 { margin: 18px 0 6px; font-size: 17px; color: var(--blue); }
   .tech p, .tech li { font-size: 14.5px; line-height: 1.6; max-width: 76ch; }
   .tech p { margin: 0 0 10px; }
   .tech ul, .tech ol { margin: 0 0 12px; padding-left: 20px; }
   .tech li { margin-bottom: 4px; }
-  .tech b { color: #fff; }
-  .tech a { color: var(--signal); }
-  code { font: 13px var(--mono); background: var(--well); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: #d7e6f7; }
-  pre { margin: 8px 0 12px; padding: 12px 14px; background: var(--well); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+  code { font: 13px var(--code); background: var(--bg); border: 1px solid var(--line); border-radius: 2px; padding: 1px 4px; overflow-wrap: anywhere; }
+  td code { white-space: nowrap; }
+  pre { margin: 8px 0 12px; padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 2px; overflow-x: auto; }
   pre code { border: 0; padding: 0; background: none; font-size: 13px; line-height: 1.55; white-space: pre; }
   .tech table { margin: 6px 0 14px; }
   .tech td, .tech th { font-size: 13.5px; vertical-align: top; }
-  .tech td:first-child { color: #fff; font-weight: 600; }
+  .tech td:first-child { font-weight: 600; }
   .scroll { overflow-x: auto; }
-  .flag { border-left: 4px solid var(--warn); background: var(--well); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin: 10px 0; }
+  .flag { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 10px 14px; font-size: 14px; margin: 10px 0; }
   html { scroll-behavior: smooth; }
 </style>
 </head>
@@ -65,7 +61,7 @@
         <tr><td><code>js/land.js</code></td><td>781 KB</td><td>Natural Earth 1:50m coastlines rounded to 0.01°, plus a Leaflet basemap helper.</td></tr>
         <tr><td><code>vendor/leaflet.min.js</code></td><td>147 KB</td><td>Leaflet 1.9.4, bundled locally. The only third-party library.</td></tr>
         <tr><td><code>js/plan.js</code>, <code>js/nav.js</code></td><td>10, 2 KB</td><td>Comms plan form and exports, and the shared navigation bar.</td></tr>
-        <tr><td><code>satcom.html</code></td><td>32 KB</td><td>Self-contained. Its script and styles are inline.</td></tr>
+        <tr><td><code>satcom.html</code></td><td>32 KB</td><td>Self-contained. Its script and page styles are inline.</td></tr>
       </tbody>
     </table></div>
     <p>Settings are kept in <code>localStorage</code> under <code>hfprop.cfg</code> (HF inputs), <code>hfprop.sw</code> (last space weather), <code>cc.vhf</code>, <code>cc.uhf</code>, <code>cc.los.band</code> (which band was last open) and <code>cc.pace</code>. Nothing else is stored. Clearing the site data resets everything.</p>
@@ -209,6 +205,6 @@ range     = sqrt( Rₑ² + Rₛ² − 2 Rₑ Rₛ cos γ )</code></pre>
 <footer>
   <p><b>Unofficial.</b> This page describes the site as it was built. It is not a specification or an official Coast Guard document.</p>
 </footer>
-<script src="js/nav.js?v=20261203c"></script>
+<script src="js/nav.js?v=20261224a"></script>
 </body>
 </html>

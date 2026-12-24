@@ -5,116 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SATCOM Antenna Pointing Calculator</title>
 <meta name="description" content="Azimuth and elevation look angles from your position to the MUOS satellites.">
-<link rel="stylesheet" href="vendor/leaflet.min.css?v=20261203c">
+<link rel="stylesheet" href="vendor/leaflet.min.css?v=20261224a">
+<link rel="stylesheet" href="css/site.css?v=20261224a">
 <style>
-  :root {
-    --bg: #07111f; --panel: #0d1b2e; --panel-2: #12243c; --line: #1e3654;
-    --text: #e6eef8; --muted: #8aa0ba; --stripe: #ff5a36; --signal: #5fd4ff;
-    --good: #4ade80; --warn: #fbbf24; --bad: #f87171;
-    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  header {
-    display: flex; align-items: center; gap: 14px;
-    padding: 18px 24px; border-bottom: 1px solid var(--line);
-    background: linear-gradient(180deg, #0c1a2e, var(--bg));
-  }
-  .stripe { display: flex; gap: 4px; transform: skewX(-26deg); height: 34px; flex: none; }
-  .stripe i { display: block; height: 100%; }
-  .stripe i:nth-child(1) { width: 14px; background: var(--stripe); }
-  .stripe i:nth-child(2) { width: 4px; background: #fff; }
-  .stripe i:nth-child(3) { width: 5px; background: #2f6fd6; }
-  h1 { font-size: 20px; margin: 0; letter-spacing: .01em; }
-  header p { margin: 0; color: var(--muted); font-size: 13px; }
-
   main {
-    max-width: 1240px; margin: 0 auto; padding: 20px 16px 8px;
-    display: grid; gap: 16px;
+    max-width: 1240px; align-items: stretch;
     grid-template-columns: 380px minmax(0, 1fr);
     grid-template-areas: "inputs map" "results scene";
   }
-  #inputs { grid-area: inputs; display: grid; gap: 16px; align-content: start; }
+  #inputs { grid-area: inputs; align-content: start; }
   #mapCard { grid-area: map; }
   #results { grid-area: results; }
   #sceneCard { grid-area: scene; }
-  @media (max-width: 900px) {
+  @media (max-width: 940px) {
     main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "inputs" "map" "results" "scene"; }
   }
 
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  .card h2 {
-    margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--muted); display: flex; gap: 8px; align-items: center;
-  }
-  .step {
-    display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
-    background: var(--stripe); color: #fff; font-size: 11px; letter-spacing: 0;
-  }
-
-  .sats { display: grid; gap: 8px; }
+  .sats { display: grid; gap: 6px; }
   .sat {
     display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center;
-    width: 100%; text-align: left; padding: 8px 12px; border-radius: 8px; cursor: pointer;
-    background: var(--panel-2); border: 1px solid var(--line); color: var(--text); font: inherit;
+    width: 100%; text-align: left; padding: 7px 12px; border-radius: 2px; cursor: pointer;
+    background: var(--panel); border: 1px solid var(--edge); color: var(--text); font: 15px/1.4 var(--display);
   }
-  .sat:hover { border-color: #35608f; }
-  .sat[aria-pressed="true"] { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal) inset; background: #132c47; }
+  .sat:hover { border-color: var(--blue); }
+  .sat[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: #fff; }
   .sat b { font-weight: 600; }
-  .sat small { color: var(--muted); grid-column: 1; }
-  .sat .el { grid-column: 2; font-family: var(--mono); font-size: 13px; padding: 3px 8px; border-radius: 999px; background: #0a1626; white-space: nowrap; }
-  .el.good { color: var(--good); } .el.warn { color: var(--warn); } .el.bad { color: var(--bad); }
+  .sat .el { grid-column: 2; font-size: 13.5px; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
+  .el.good { color: var(--good-ink); background: var(--good-bg); } .el.warn { color: var(--warn-ink); background: var(--warn-bg); } .el.bad { color: var(--bad-ink); background: var(--bad-bg); }
   .custom { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
   .custom input { flex: 1; }
 
-  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  input, select {
-    width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line);
-    background: #0a1626; color: var(--text); font: 14px var(--mono);
-  }
-  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
-  input.invalid { border-color: var(--bad); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .echo { font: 12px var(--mono); color: var(--muted); min-height: 18px; margin-top: 3px; }
+  .echo { font: 13px var(--display); color: var(--muted); min-height: 18px; margin-top: 3px; }
   .echo.err { color: var(--bad); }
-  .hint { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
-  .btn {
-    margin-top: 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line);
-    background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
-  }
-  .btn:hover { border-color: #35608f; }
+  .row > div > label { margin-top: 0; }
   .var { display: grid; grid-template-columns: 1fr 80px; gap: 8px; }
 
-  #map { height: 100%; min-height: 430px; border-radius: 8px; background: #0a1626; }
+  #map { height: 100%; min-height: 430px; }
   #mapCard { display: flex; flex-direction: column; }
   #mapCard .mapwrap { flex: 1; min-height: 430px; }
-  .leaflet-container { font: inherit; background: #0a1626; }
-  .tiles-dark { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.7); }
-  .pin { width: 18px; height: 18px; border-radius: 50%; background: var(--stripe); border: 3px solid #fff; box-shadow: 0 0 0 4px rgba(255,90,54,.3); }
-  .satpin { color: #ffd27a; font: 600 11px system-ui, sans-serif; white-space: nowrap; text-shadow: 0 0 4px #000, 0 0 4px #000; transform: translate(-50%, -50%); text-align: center; opacity: .6; }
-  .satpin.on { opacity: 1; color: var(--signal); }
+  .pin { width: 18px; height: 18px; }
+  .satpin { color: var(--muted); font: 600 12.5px/1.2 var(--display); white-space: nowrap; transform: translate(-50%, -50%); text-align: center; }
+  .satpin.on { color: var(--blue); font-size: 14px; }
   .satpin span { display: block; font-size: 18px; line-height: 1; }
 
   .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .ro { background: #0a1626; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-  .ro .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-  .ro .v { font: 600 34px/1.15 var(--mono); color: #fff; font-variant-numeric: tabular-nums; }
+  .ro { background: var(--bg); border: 1px solid var(--line); border-radius: 2px; padding: 12px; }
+  .ro .k { font: 600 14px/1.4 var(--display); color: var(--muted); }
+  .ro .v { font: 600 36px/1.15 var(--display); color: var(--blue); }
   .ro .v sup { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 4px; }
-  .ro .s { font: 12px var(--mono); color: var(--muted); min-height: 18px; }
-  .status { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13px; border: 1px solid; }
-  .status.good { color: var(--good); border-color: #1f5c3a; background: #0c2218; }
-  .status.warn { color: var(--warn); border-color: #6b5215; background: #231c0a; }
-  .status.bad { color: var(--bad); border-color: #6b2222; background: #260f0f; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; font-size: 13px; }
-  dt { color: var(--muted); } dd { margin: 0; font-family: var(--mono); text-align: right; }
+  .ro .s { font-size: 12.5px; color: var(--muted); min-height: 18px; }
+  .status { margin-top: 10px; padding: 10px 12px; font-size: 13.5px; border-left: 4px solid; color: var(--text); }
+  .status.good { border-color: var(--good); background: var(--good-bg); }
+  .status.warn { border-color: var(--warn); background: var(--warn-bg); }
+  .status.bad { border-color: var(--bad); background: var(--bad-bg); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; font-size: 13.5px; }
+  dt { color: var(--muted); } dd { margin: 0; font: 15px var(--display); text-align: right; }
 
-  #sceneCard { padding: 0; overflow: hidden; position: relative; min-height: 400px; }
-  #scene { display: block; width: 100%; height: 100%; min-height: 400px; }
+  #sceneCard { display: flex; }
+  #sceneCard #scene { flex: 1; min-width: 0; height: auto; min-height: 400px; }
 
-  footer { max-width: 1240px; margin: 0 auto; padding: 8px 16px 28px; color: var(--muted); font-size: 12px; }
+  footer { max-width: 1240px; }
 </style>
 </head>
 <body>
@@ -194,8 +144,8 @@
   orbits, so the real look angles drift a few degrees over the day. Check against current SATCOM guidance. Everything is calculated in your browser, and your position is never transmitted.
 </footer>
 
-<script src="vendor/leaflet.min.js?v=20261203c"></script>
-<script src="js/land.js?v=20261203c"></script>
+<script src="vendor/leaflet.min.js?v=20261224a"></script>
+<script src="js/land.js?v=20261224a"></script>
 <script>
 (() => {
   'use strict';
@@ -215,6 +165,7 @@
   const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
   const norm180 = d => ((d + 540) % 360 + 360) % 360 - 180;
   const $ = id => document.getElementById(id);
+  const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
   // ---------- Look-angle math ----------
   function look(lat, lon, satLon) {
@@ -355,8 +306,8 @@
     const all = SATS.map(s => ({ lon: s.lon, label: fmtLon(s.lon).replace('° ', ''), up: s.up, on: s.id === state.satId }));
     if (state.satId === 'custom') all.push({ lon: state.satLon, label: 'Custom', on: true });
     for (const off of [-360, 0, 360]) {
-      L.polygon(fp.map(p => [p[0], p[1] + off]), { color: '#5fd4ff', weight: 1, opacity: .7, fillOpacity: .07, interactive: false }).addTo(overlay);
-      L.polyline(gc.map(p => [p[0], p[1] + off]), { color: visible ? '#5fd4ff' : '#f87171', weight: 2, dashArray: '6 6', interactive: false }).addTo(overlay);
+      L.polygon(fp.map(p => [p[0], p[1] + off]), { color: cssVar('--signal'), weight: 1.5, opacity: .8, fillOpacity: .08, interactive: false }).addTo(overlay);
+      L.polyline(gc.map(p => [p[0], p[1] + off]), { color: cssVar(visible ? '--signal' : '--bad'), weight: 2, dashArray: '6 6', interactive: false }).addTo(overlay);
       for (const s of all) {
         L.marker([0, s.lon + off], { interactive: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="satpin${s.on ? ' on' : ''}">${s.up ? s.label : '&nbsp;'}<span>✦</span>${s.up ? '&nbsp;' : s.label}</div>` }) }).addTo(overlay);
       }
@@ -400,6 +351,9 @@
   }
 
   // ---------- Animated scene ----------
+  // Space stays dark. Lighter versions of the page colours, readable on the night sky.
+  const SKY = { signal: '#8CCBFA', bad: '#FF8F82', text: '#E8ECEF', dim: '#C6D3DF', ant: '#F2C97A', red: '#FF7A62' };
+  const FACE = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
   const cv = $('scene'), ctx = cv.getContext('2d');
   let W = 0, H = 0, stars = [];
   const anim = { el: sol.el, shipX: null };
@@ -448,8 +402,8 @@
     hull.moveTo(-102, -22); hull.lineTo(110, -26); hull.quadraticCurveTo(100, -6, 84, 10); hull.lineTo(-94, 10); hull.closePath();
     ctx.fillStyle = '#f4f7fa'; ctx.fill(hull);
     ctx.save(); ctx.clip(hull);
-    ctx.fillStyle = '#e8452c'; ctx.beginPath(); ctx.moveTo(60, -28); ctx.lineTo(76, -28); ctx.lineTo(58, 12); ctx.lineTo(42, 12); ctx.fill();
-    ctx.fillStyle = '#1f55a8'; ctx.beginPath(); ctx.moveTo(80, -28); ctx.lineTo(85, -28); ctx.lineTo(67, 12); ctx.lineTo(62, 12); ctx.fill();
+    ctx.fillStyle = '#D9381E'; ctx.beginPath(); ctx.moveTo(60, -28); ctx.lineTo(76, -28); ctx.lineTo(58, 12); ctx.lineTo(42, 12); ctx.fill();
+    ctx.fillStyle = '#0B3A66'; ctx.beginPath(); ctx.moveTo(80, -28); ctx.lineTo(85, -28); ctx.lineTo(67, 12); ctx.lineTo(62, 12); ctx.fill();
     ctx.fillStyle = 'rgba(10,30,60,.18)'; ctx.fillRect(-110, 0, 230, 14);
     ctx.restore();
     ctx.restore();
@@ -457,18 +411,18 @@
 
   function drawAntenna(A, theta, k) {
     ctx.save(); ctx.translate(A.x, A.y); ctx.rotate(theta);
-    ctx.strokeStyle = '#ffd27a'; ctx.lineCap = 'round'; ctx.lineWidth = 2.2 * k;
+    ctx.strokeStyle = SKY.ant; ctx.lineCap = 'round'; ctx.lineWidth = 2.2 * k;
     ctx.beginPath(); ctx.moveTo(-4 * k, 0); ctx.lineTo(22 * k, 0); ctx.stroke();
     ctx.lineWidth = 1.6 * k;
     [[0, 9], [7, 7.5], [14, 6], [21, 4.5]].forEach(([x, h]) => { ctx.beginPath(); ctx.moveTo(x * k, -h * k); ctx.lineTo(x * k, h * k); ctx.stroke(); });
     ctx.restore();
-    ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(A.x, A.y, 3 * k, 0, 6.3); ctx.fill();
+    ctx.fillStyle = SKY.ant; ctx.beginPath(); ctx.arc(A.x, A.y, 3 * k, 0, 6.3); ctx.fill();
   }
 
   function drawSat(S, rot, k, alpha, glow) {
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(S.x, S.y);
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 70 * k);
-    g.addColorStop(0, `rgba(95,212,255,${.18 + glow * .25})`); g.addColorStop(1, 'rgba(95,212,255,0)');
+    g.addColorStop(0, `rgba(140,203,250,${.18 + glow * .25})`); g.addColorStop(1, 'rgba(140,203,250,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 70 * k, 0, 6.3); ctx.fill();
     ctx.rotate(rot); ctx.scale(k, k);
     for (const sx of [-1, 1]) {   // solar wings
@@ -491,32 +445,32 @@
   }
 
   function label(text, x, y, color, align, size) {
-    ctx.font = `600 ${size || 12}px system-ui, sans-serif`; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,11,26,.85)'; ctx.strokeText(text, x, y);
+    ctx.font = `600 ${size || 14}px ${FACE}`; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,26,44,.85)'; ctx.strokeText(text, x, y);
     ctx.fillStyle = color; ctx.fillText(text, x, y);
   }
 
   function drawCompass(cx, cy, R) {
     ctx.save(); ctx.translate(cx, cy);
-    ctx.fillStyle = 'rgba(7,17,31,.7)'; ctx.strokeStyle = '#35608f'; ctx.lineWidth = 1.2;
+    ctx.fillStyle = 'rgba(8,26,44,.75)'; ctx.strokeStyle = '#5E86AB'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.3); ctx.fill(); ctx.stroke();
     for (let d = 0; d < 360; d += 30) {
       const a = rad(d - 90), r1 = R - (d % 90 === 0 ? 8 : 4);
       ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); ctx.stroke();
     }
-    ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    [['N', 0, '#ff5a36'], ['E', 90, '#8aa0ba'], ['S', 180, '#8aa0ba'], ['W', 270, '#8aa0ba']].forEach(([t, d, c]) => {
+    ctx.font = '600 12px ' + FACE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    [['N', 0, SKY.red], ['E', 90, SKY.dim], ['S', 180, SKY.dim], ['W', 270, SKY.dim]].forEach(([t, d, c]) => {
       const a = rad(d - 90); ctx.fillStyle = c; ctx.fillText(t, Math.cos(a) * (R - 15), Math.sin(a) * (R - 15));
     });
     if (!sol.overhead) {
-      const a = rad(sol.az - 90), c = sol.el >= 0 ? '#5fd4ff' : '#f87171', L = R - 24;
+      const a = rad(sol.az - 90), c = sol.el >= 0 ? SKY.signal : SKY.bad, L = R - 24;
       ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * L, Math.sin(a) * L); ctx.stroke();
       ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(L + 6, 0); ctx.lineTo(L - 3, -5); ctx.lineTo(L - 3, 5); ctx.fill(); ctx.restore();
     }
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 3, 0, 6.3); ctx.fill();
     ctx.restore();
-    label(sol.overhead ? 'ZENITH' : `AZ ${sol.az.toFixed(1)}° T`, cx, cy + R + 14, '#e6eef8');
+    label(sol.overhead ? 'ZENITH' : `AZ ${sol.az.toFixed(1)}° T`, cx, cy + R + 14, SKY.text);
   }
 
   function drawScene(now) {
@@ -557,7 +511,7 @@
     const hit = vis ? Math.max(0, Math.sin(t * 5)) : 0;
     if (vis) {
       const bg = ctx.createLinearGradient(A.x, A.y, S.x, S.y);
-      bg.addColorStop(0, 'rgba(95,212,255,.5)'); bg.addColorStop(1, 'rgba(95,212,255,.08)');
+      bg.addColorStop(0, 'rgba(140,203,250,.5)'); bg.addColorStop(1, 'rgba(140,203,250,.08)');
       ctx.strokeStyle = bg; ctx.lineWidth = 1.5; ctx.setLineDash([3, 7]);
       ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(S.x, S.y); ctx.stroke(); ctx.setLineDash([]);
       const n = Math.max(4, Math.round(Lb / 55));
@@ -566,18 +520,18 @@
         const r = ((t * 110 + i * Lb / n) % Lb);
         if (r < 16 * k || r > Lb - 30 * k) continue;
         const half = (9 + 16 * r / Lb) * k / r;
-        ctx.strokeStyle = `rgba(95,212,255,${Math.sin(Math.PI * r / Lb) * .9})`; ctx.lineWidth = 2.4;
+        ctx.strokeStyle = `rgba(140,203,250,${Math.sin(Math.PI * r / Lb) * .9})`; ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.arc(A.x, A.y, r, theta - half, theta + half); ctx.stroke();
       }
     } else {
-      ctx.strokeStyle = 'rgba(248,113,113,.7)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]);
+      ctx.strokeStyle = 'rgba(255,143,130,.7)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]);
       ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(S.x, S.y); ctx.stroke(); ctx.setLineDash([]);
     }
     drawSat(S, Math.atan2(A.y - S.y, A.x - S.x) - Math.PI / 2 + Math.sin(t * .4) * .03, k * .95, vis ? 1 : .3, hit);
     const lblAbove = S.y > 110 * k;
-    label(`${state.satLabel} · ${fmtLon(state.satLon)}`, Math.max(90, Math.min(W - 90, S.x)), S.y + (lblAbove ? -52 : 58) * k, vis ? '#e6eef8' : '#f87171');
-    if (vis) label(`${Math.round(sol.range).toLocaleString()} km`, Math.max(90, Math.min(W - 90, S.x)), S.y + (lblAbove ? -52 : 58) * k + 16, '#8aa0ba', 'center', 11);
-    else label('BELOW HORIZON · NO LINK', W / 2, horizon * .4, '#f87171', 'center', 15);
+    label(`${state.satLabel} · ${fmtLon(state.satLon)}`, Math.max(90, Math.min(W - 90, S.x)), S.y + (lblAbove ? -52 : 58) * k, vis ? SKY.text : SKY.bad);
+    if (vis) label(`${Math.round(sol.range).toLocaleString()} km`, Math.max(90, Math.min(W - 90, S.x)), S.y + (lblAbove ? -52 : 58) * k + 16, SKY.dim, 'center', 13);
+    else label('BELOW HORIZON · NO LINK', W / 2, horizon * .4, SKY.bad, 'center', 16);
 
     // sea, ship, sea
     wave(t, horizon, 2.5, 60, .5, '#0f3558');
@@ -592,12 +546,12 @@
     ctx.strokeStyle = 'rgba(230,238,248,.45)'; ctx.lineWidth = 1; ctx.setLineDash([4, 5]);
     ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(A.x + dir * (R + 34 * k), A.y); ctx.stroke(); ctx.setLineDash([]);
     if (vis && elr > .01) {
-      ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 1.6; ctx.beginPath();
+      ctx.strokeStyle = SKY.ant; ctx.lineWidth = 1.6; ctx.beginPath();
       if (dir > 0) ctx.arc(A.x, A.y, R, 0, -elr, true); else ctx.arc(A.x, A.y, R, Math.PI, Math.PI + elr, false);
       ctx.stroke();
     }
     const mid = Math.max(rad(9), elr / 2);
-    label(`EL ${sol.el.toFixed(1)}°`, A.x + dir * Math.cos(mid) * (R + 34 * k), A.y - Math.sin(mid) * (R + 34 * k) + (elr < rad(18) ? 14 : 0), '#ffd27a');
+    label(`EL ${sol.el.toFixed(1)}°`, A.x + dir * Math.cos(mid) * (R + 42 * k), A.y - Math.sin(mid) * (R + 34 * k) + (elr < rad(18) ? 14 : 0), SKY.ant);
 
     // compass (corner opposite the satellite)
     const cr = Math.max(34, 46 * k);
@@ -616,6 +570,6 @@
   window.__muos = { look, parseCoord };
 })();
 </script>
-<script src="js/nav.js?v=20261203c"></script>
+<script src="js/nav.js?v=20261224a"></script>
 </body>
 </html>

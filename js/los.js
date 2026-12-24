@@ -254,8 +254,8 @@
     for (let i = 1; i <= 240; i++) { const d = xmax * i / 240; pts.push([d, margin(d, o).m]); }
     s += `<polyline points="${pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="var(--signal)" stroke-width="2.5" stroke-linejoin="round"/>`;
     const md = margin(r.dist, o).m;
-    s += `<circle cx="${X(r.dist)}" cy="${Y(md)}" r="6" fill="var(--stripe)" stroke="#fff" stroke-width="2"/>`;
-    s += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${Ht - Bm}" stroke="#fff" stroke-width="1" opacity="0"/><rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${Ht - T - Bm}" fill="transparent"/>`;
+    s += `<circle cx="${X(r.dist)}" cy="${Y(md)}" r="6" fill="var(--stripe)" stroke="var(--panel)" stroke-width="2"/>`;
+    s += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${Ht - Bm}" stroke="var(--text)" stroke-width="1" opacity="0"/><rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${Ht - T - Bm}" fill="transparent"/>`;
     const svg = $('chart'); svg.innerHTML = s; svg._f = { xmax, L, R, W, o };
   }
   function chartEvents() {

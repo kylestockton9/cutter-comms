@@ -11,13 +11,13 @@
   const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const css = document.createElement('style');
   css.textContent = `
-    .cc-nav { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; padding: 8px 24px; background: #0a1626; border-bottom: 1px solid #1e3654; position: sticky; top: 0; z-index: 1000; }
-    .cc-nav b { color: #8aa0ba; font: 600 11px system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin-right: 12px; }
-    .cc-nav a { color: #e6eef8; text-decoration: none; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; padding: 6px 12px; border-radius: 8px; border: 1px solid transparent; }
-    .cc-nav a:hover { border-color: #35608f; background: #12243c; }
-    .cc-nav a[aria-current="page"] { border-color: #5fd4ff; background: #132c47; }
-    .cc-nav a:focus-visible { outline: 2px solid #5fd4ff; outline-offset: 1px; }
-    @media (max-width: 560px) { .cc-nav { padding: 8px 12px; } .cc-nav b { display: none; } }
+    .cc-nav { display: flex; gap: 0 4px; flex-wrap: wrap; align-items: stretch; padding: 0 24px; background: #0B3A66; position: sticky; top: 0; z-index: 1000; font: 15px/1.2 Bahnschrift, "DIN Alternate", "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; }
+    .cc-nav b { align-self: center; color: #fff; font-weight: 600; margin-right: 20px; }
+    .cc-nav a { color: #fff; text-decoration: none; padding: 12px 10px 9px; border-bottom: 3px solid transparent; }
+    .cc-nav a:hover { background: #082C4E; }
+    .cc-nav a[aria-current="page"] { border-bottom-color: #fff; }
+    .cc-nav a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+    @media (max-width: 560px) { .cc-nav { padding: 0 6px; } .cc-nav b { display: none; } }
     @media print { .cc-nav { display: none; } }`;
   document.head.appendChild(css);
   const nav = document.createElement('nav');

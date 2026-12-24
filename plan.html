@@ -5,25 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Communications Plan (PACE)</title>
 <meta name="description" content="Fill in a PACE communications plan and download it as a spreadsheet or a printable sheet.">
-<link rel="stylesheet" href="css/site.css?v=20261203c">
+<link rel="stylesheet" href="css/site.css?v=20261224a">
 <style>
   main.plan { grid-template-columns: minmax(0, 1fr); max-width: 1280px; }
-  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
   .scroll { overflow-x: auto; }
   table.pace { min-width: 980px; table-layout: fixed; }
-  table.pace th { padding: 6px 6px 8px; vertical-align: bottom; }
-  table.pace th small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; margin-top: 2px; }
+  table.pace th { padding: 6px 6px 8px; vertical-align: bottom; font-size: 15px; }
+  table.pace th small { display: block; font: 400 12.5px/1.4 var(--body); color: var(--muted); margin-top: 2px; }
   table.pace td { padding: 5px; border-top: 0; vertical-align: top; }
-  table.pace textarea { min-height: 64px; font: 13px/1.35 system-ui, sans-serif; padding: 7px 8px; }
+  table.pace textarea { min-height: 64px; font-size: 13.5px; line-height: 1.35; padding: 7px 8px; }
   table.pace td.net textarea { font-weight: 600; }
   th.p { border-bottom: 3px solid var(--good); } th.a { border-bottom: 3px solid var(--signal); }
   th.c { border-bottom: 3px solid var(--warn); } th.e { border-bottom: 3px solid var(--bad); }
-  th .ltr { font: 700 15px var(--mono); color: #fff; margin-right: 6px; }
-  .del { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); cursor: pointer; font-size: 15px; }
+  th .ltr { font: 700 18px var(--display); color: var(--text); margin-right: 6px; }
+  .del { width: 30px; height: 30px; border-radius: 2px; border: 1px solid var(--edge); background: var(--panel); color: var(--muted); cursor: pointer; font-size: 15px; }
   .del:hover { color: var(--bad); border-color: var(--bad); }
-  .btn.primary { background: #132c47; border-color: var(--signal); }
-  .btn.danger:hover { border-color: var(--bad); color: var(--bad); }
-  #saved { font-size: 12px; color: var(--muted); margin-left: auto; align-self: center; }
+  #saved { font-size: 12.5px; color: var(--muted); margin-left: auto; align-self: center; }
+
+  /* Warning shown on every load, styled as a caution placard */
+  .caution { width: calc(100% - 32px); max-width: 460px; padding: 20px 24px 24px; border: 1px solid var(--line); border-top: 8px solid var(--warn); border-radius: 2px; background: var(--panel); color: var(--text); text-align: left; }
+  .caution::backdrop { background: rgba(11,58,102,.55); }
+  .caution h2 { margin: 0; padding-right: 40px; font-size: 24px; line-height: 1.2; color: var(--text); }
+  .caution p { margin: 12px 0 0; font-size: 15px; }
+  .caution .ok { display: block; margin: 20px 0 0 auto; min-width: 96px; padding: 9px 16px; font-size: 15px; }
+  .caution .x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 2px; background: none; color: var(--muted); font: 26px/1 var(--body); cursor: pointer; }
+  .caution .x:hover { background: var(--panel-2); color: var(--text); }
+  .caution[open], .caution[open]::backdrop { animation: caution-in .12s linear; }
+  @keyframes caution-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .caution[open], .caution[open]::backdrop { animation: none; } }
+  @media print { .caution, .caution::backdrop { display: none !important; } }
 </style>
 </head>
 <body>
@@ -46,7 +57,7 @@
       <div><label for="m_by">Prepared by</label><input id="m_by" data-meta="by" autocomplete="off"></div>
       <div><label for="m_mark">Marking (printed at the top and the bottom)</label><input id="m_mark" data-meta="mark" autocomplete="off"></div>
     </div>
-    <div class="banner">This page is on an unclassified system. What you type is saved in this browser only and is not sent anywhere. Do not enter classified information, and handle the downloaded sheet according to what is on it.</div>
+    <div class="banner">This page is on an unclassified system. What you type is saved in this browser only and is not sent anywhere. Do not enter classified or sensitive information, and handle the downloaded sheet according to what is on it.</div>
   </div>
 
   <div class="card">
@@ -97,7 +108,15 @@
   <p><b>About this page.</b> A blank form for laying out a PACE plan. It is not an official Coast Guard form or format. Before a method goes in the plan, run it through the HF page or the VHF and UHF page to see that it will actually reach.</p>
 </footer>
 
-<script src="js/plan.js?v=20261203c"></script>
-<script src="js/nav.js?v=20261203c"></script>
+<dialog class="caution" id="caution" aria-labelledby="cautionH">
+  <h2 id="cautionH">Unclassified information only</h2>
+  <p>This page is on an unclassified system. Don't type classified or sensitive information into the plan.</p>
+  <p>What you type stays in this browser. Handle the sheet you download according to what's on it.</p>
+  <button class="btn primary ok" type="button" autofocus>OK</button>
+  <button class="x" type="button" aria-label="Close">×</button>
+</dialog>
+
+<script src="js/plan.js?v=20261224a"></script>
+<script src="js/nav.js?v=20261224a"></script>
 </body>
 </html>
