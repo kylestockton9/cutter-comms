@@ -10,11 +10,21 @@
   if (!cv) return;
   const ctx = cv.getContext('2d'), NM = 1.852;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Daylight picture. Page colours come from the stylesheet; PIC holds the sky, sea and paint.
+  // Page colours come from the stylesheet; PIC holds the sky, sea and paint, by day and by night.
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const INK = css('--text'), HAZE = css('--muted'), STRIPE = css('--stripe'), BLUE = css('--blue');
-  const COL = { good: css('--signal'), fair: css('--warn-ink'), poor: css('--poor'), closed: css('--bad') };
-  const PIC = { skyTop: '#C3DBED', skyLow: '#EEF5FA', sea: '#2F6690', seaEdge: '#0B3A66', seaText: '#FFFFFF', white: '#FFFFFF', deck: '#A3B0BC', stack: '#7F8E9C', line: '#5A6772', shore: '#8C9A86' };
+  const PICS = {
+    day: { skyTop: '#C3DBED', skyLow: '#EEF5FA', sea: '#2F6690', seaEdge: '#0B3A66', seaText: '#FFFFFF', white: '#FFFFFF', deck: '#A3B0BC', stack: '#7F8E9C', line: '#5A6772', shore: '#8C9A86', blue: '#0B3A66',
+      halo: 'rgba(255,255,255,.85)', shadow: 'rgba(20,33,46,.16)', sight: 'rgba(20,33,46,.45)', bounce: 'rgba(20,33,46,.5)', duct: 'rgba(168,106,0,.3)' },
+    night: { skyTop: '#0A121C', skyLow: '#1C3046', sea: '#0F2C47', seaEdge: '#4A7BA8', seaText: '#C6D3DF', white: '#D3DAE0', deck: '#8593A0', stack: '#66747F', line: '#94A3B0', shore: '#3B4A48', blue: '#0B3A66',
+      halo: 'rgba(10,18,28,.85)', shadow: 'rgba(0,0,0,.4)', sight: 'rgba(220,227,233,.45)', bounce: 'rgba(220,227,233,.4)', duct: 'rgba(224,169,58,.25)' }
+  };
+  let INK, STRIPE, COL, PIC;
+  function colours() {
+    PIC = document.documentElement.getAttribute('data-theme') === 'night' ? PICS.night : PICS.day;
+    INK = css('--text'); STRIPE = css('--stripe');
+    COL = { good: css('--signal'), fair: css('--warn-ink'), poor: css('--poor'), closed: css('--bad') };
+  }
+  colours();
   const FACE = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
   let W = 0, H = 0, st = null, M = null, path = null;
 
@@ -63,26 +73,26 @@
   function label(text, x, y, colour, align) {
     ctx.font = '600 13px ' + FACE; ctx.textAlign = align || 'left';
     if (align === 'center') { const w = ctx.measureText(text).width / 2 + 6; x = Math.max(w, Math.min(W - w, x)); }   // keep it inside the picture
-    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(text, x, y);
+    ctx.lineWidth = 4; ctx.strokeStyle = PIC.halo; ctx.strokeText(text, x, y);
     ctx.fillStyle = colour; ctx.fillText(text, x, y);
   }
   function ship(x, y, k, dir, mastTo) {
     ctx.save(); ctx.translate(x, y); ctx.scale(k * dir, k);
     ctx.fillStyle = PIC.deck; ctx.fillRect(-58, -38, 92, 16); ctx.fillRect(-12, -54, 42, 16);
     ctx.fillStyle = PIC.stack; ctx.fillRect(-46, -52, 16, 14);
-    ctx.fillStyle = BLUE; ctx.fillRect(-6, -50, 34, 5);
+    ctx.fillStyle = PIC.blue; ctx.fillRect(-6, -50, 34, 5);
     const hull = new Path2D(); hull.moveTo(-102, -22); hull.lineTo(110, -26); hull.quadraticCurveTo(100, -6, 84, 10); hull.lineTo(-94, 10); hull.closePath();
     ctx.fillStyle = PIC.white; ctx.fill(hull); ctx.strokeStyle = PIC.line; ctx.lineWidth = 2.5; ctx.stroke(hull);
     ctx.save(); ctx.clip(hull);
     ctx.fillStyle = STRIPE; ctx.beginPath(); ctx.moveTo(60, -28); ctx.lineTo(76, -28); ctx.lineTo(58, 12); ctx.lineTo(42, 12); ctx.fill();
-    ctx.fillStyle = BLUE; ctx.beginPath(); ctx.moveTo(80, -28); ctx.lineTo(85, -28); ctx.lineTo(67, 12); ctx.lineTo(62, 12); ctx.fill();
+    ctx.fillStyle = PIC.blue; ctx.beginPath(); ctx.moveTo(80, -28); ctx.lineTo(85, -28); ctx.lineTo(67, 12); ctx.lineTo(62, 12); ctx.fill();
     ctx.restore(); ctx.restore();
     ctx.strokeStyle = PIC.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 3 * dir, y - 50 * k); ctx.lineTo(x + 3 * dir, Math.min(mastTo, y - 62 * k)); ctx.stroke();
   }
   function boat(x, y, k, dir, mastTo) {
     ctx.save(); ctx.translate(x, y); ctx.scale(k * dir, k);
     ctx.fillStyle = '#ff7a3d'; ctx.beginPath(); ctx.moveTo(-40, -10); ctx.lineTo(44, -12); ctx.quadraticCurveTo(40, 0, 30, 6); ctx.lineTo(-36, 6); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = PIC.deck; ctx.fillRect(-12, -26, 26, 15); ctx.fillStyle = BLUE; ctx.fillRect(-8, -23, 18, 5);
+    ctx.fillStyle = PIC.deck; ctx.fillRect(-12, -26, 26, 15); ctx.fillStyle = PIC.blue; ctx.fillRect(-8, -23, 18, 5);
     ctx.restore();
     ctx.strokeStyle = PIC.line; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y - 26 * k); ctx.lineTo(x, Math.min(mastTo, y - 34 * k)); ctx.stroke();
   }
@@ -109,7 +119,7 @@
     ctx.fillStyle = PIC.white; ctx.strokeStyle = PIC.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(-2, 0, 15, 8, 0, 0, 6.3); ctx.fill(); ctx.stroke();
     for (const b of [[8, -3, 26, 4], [31, -11, 3, 10]]) { ctx.fillRect(...b); ctx.strokeRect(...b); }
     ctx.fillStyle = STRIPE; ctx.fillRect(6, -6, 5, 12);
-    ctx.fillStyle = BLUE; ctx.beginPath(); ctx.ellipse(-9, -1, 5, 4, 0, 0, 6.3); ctx.fill();
+    ctx.fillStyle = PIC.blue; ctx.beginPath(); ctx.ellipse(-9, -1, 5, 4, 0, 0, 6.3); ctx.fill();
     ctx.strokeStyle = PIC.line; ctx.lineWidth = 1.6; const w = reduced ? 26 : 26 * Math.abs(Math.cos(t * 18));
     ctx.beginPath(); ctx.moveTo(-2 - w, -11); ctx.lineTo(-2 + w, -11); ctx.moveTo(-2, -8); ctx.lineTo(-2, -11); ctx.stroke();
     ctx.restore();
@@ -128,8 +138,8 @@
       ctx.beginPath(); ctx.moveTo(X(d1), Y(surf(d1)));
       ctx.lineTo(X(xk), Y(st.h1 + slope * xk));
       for (let i = 40; i >= 0; i--) { const x = d1 + (xk - d1) * i / 40; ctx.lineTo(X(x), Y(surf(x))); }
-      ctx.closePath(); ctx.fillStyle = 'rgba(20,33,46,.16)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(20,33,46,.45)'; ctx.lineWidth = 1; ctx.setLineDash([5, 6]);
+      ctx.closePath(); ctx.fillStyle = PIC.shadow; ctx.fill();
+      ctx.strokeStyle = PIC.sight; ctx.lineWidth = 1; ctx.setLineDash([5, 6]);
       ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(X(xk), Y(st.h1 + slope * xk)); ctx.stroke(); ctx.setLineDash([]);
     }
     // Duct: a shallow layer that traps the signal against the sea
@@ -137,7 +147,7 @@
       ctx.beginPath();
       for (let i = 0; i <= 60; i++) { const x = xk * i / 60; ctx.lineTo(X(x), Y(surf(x)) - 16); }
       for (let i = 60; i >= 0; i--) { const x = xk * i / 60; ctx.lineTo(X(x), Y(surf(x))); }
-      ctx.closePath(); ctx.fillStyle = 'rgba(168,106,0,.3)'; ctx.fill();
+      ctx.closePath(); ctx.fillStyle = PIC.duct; ctx.fill();
     }
     // Sea
     ctx.beginPath(); ctx.moveTo(0, H);
@@ -175,7 +185,7 @@
     if (st.far === 'plane' || st.far === 'helo') {
       // Sea reflection: second path that makes the signal fade in and out
       const xr = Dk * st.h1 / (st.h1 + st.h2), r = { x: X(xr), y: Y(surf(xr)) };
-      if (clear) { ctx.strokeStyle = 'rgba(20,33,46,.5)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(r.x, r.y); ctx.lineTo(Bp.x, Bp.y); ctx.stroke(); ctx.setLineDash([]); }
+      if (clear) { ctx.strokeStyle = PIC.bounce; ctx.lineWidth = 1.2; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(r.x, r.y); ctx.lineTo(Bp.x, Bp.y); ctx.stroke(); ctx.setLineDash([]); }
     }
     ctx.fillStyle = INK;
     ctx.beginPath(); ctx.arc(A.x, A.y, 3.5, 0, 6.3); ctx.fill(); ctx.beginPath(); ctx.arc(Bp.x, Bp.y, 3.5, 0, 6.3); ctx.fill();
@@ -202,6 +212,7 @@
   }
 
   function frame(now) { draw(now); requestAnimationFrame(frame); }
+  window.addEventListener('cc-theme', () => { colours(); draw(performance.now()); });
   window.LOSScene = { update(s) { st = s; build(); if (reduced) draw(0); } };
   new ResizeObserver(resize).observe(cv);
   resize();

@@ -389,7 +389,14 @@
       const ic = c => L.divIcon({ className: '', html: `<div class="pin ${c}"></div>`, iconSize: [16, 16], iconAnchor: [8, 8] });
       mA = L.marker([0, 0], { icon: ic('') }).addTo(map); mB = L.marker([0, 0], { icon: ic('b') }).addTo(map);
       line = L.polyline([], { color: cssVar('--signal'), weight: 2.5 }).addTo(map);
-      night = L.polygon([], { stroke: false, fillColor: cssVar('--blue'), fillOpacity: 0.18, interactive: false }).addTo(map);
+      night = L.polygon([], { weight: 1, interactive: false }).addTo(map);
+      const paint = () => {
+        line.setStyle({ color: cssVar('--signal') });
+        night.setStyle({ color: cssVar('--shade-edge'), fillColor: cssVar('--shade'), fillOpacity: +cssVar('--shade-op') });
+        // the dark shading would dim the path line, so at night the line goes on top
+        (document.documentElement.getAttribute('data-theme') === 'night' ? line : night).bringToFront();
+      };
+      paint(); window.addEventListener('cc-theme', paint);
       map.on('click', e => {
         const lat = e.latlng.lat, lon = ((e.latlng.lng + 540) % 360) - 180;
         if (pick === 'A') { st.latA = fmtCoord(lat, true); st.lonA = fmtCoord(lon, false); }

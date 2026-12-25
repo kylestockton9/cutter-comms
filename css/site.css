@@ -7,12 +7,39 @@
     --good-bg: #E4F3EA; --warn-bg: #FBF0D5; --poor-bg: #FCE9DC; --bad-bg: #FBE6E3;
     --good-ink: #14532F; --warn-ink: #6B4400; --poor-ink: #7A3200; --bad-ink: #8A1C15;
     --r0: #E3EAF0; --r1: #A9C6E0; --r2: #4F8FC7; --r3: #0B3A66;
-    --sea: #DCE6EE; --land: #F2F4F5; --coast: #8E9BA6;
+    --title: #0B3A66; --fill: #0B3A66; --fill-hover: #082C4E; --on-fill: #FFFFFF; --accent: #0B3A66; --hint: #6B7782;
+    --hull: #FFFFFF; --stripe-blue: #0B3A66; --nav: #0B3A66; --nav-hover: #082C4E; --nav-on: #FFFFFF; --nav-on-text: #0B3A66; --nav-edge: #8FA9C2;
+    --sea: #DCE6EE; --land: #F2F4F5; --coast: #8E9BA6; --grat: #C3CFD9; --shade: #0B3A66; --shade-op: .18; --shade-edge: transparent;
     --display: Bahnschrift, "DIN Alternate", "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
     --body: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     --mono: var(--display);   /* data values use the display face with tabular figures */
     --code: Consolas, "Cascadia Mono", ui-monospace, monospace;
   }
+  /* Night: the same ship after dark. Screen only, so paper always gets the day colours. */
+  @media screen {
+    :root[data-theme="night"] {
+      color-scheme: dark;
+      --bg: #0E1620; --panel: #16212E; --panel-2: #1D2B3A; --well: #0F1924; --line: #2A3949; --edge: #3A4B5D;
+      --text: #DCE3E9; --muted: #94A3B0; --hint: #8595A3; --signal: #6FAEE8; --stripe: #E0492F;
+      --blue: #A9CBEE; --title: #DCE3E9; --fill: #1A4F86; --fill-hover: #23609F; --on-fill: #E6EAED; --accent: #6FAEE8;
+      --hull: #121C28; --stripe-blue: #2E6DB5; --nav: #0B2A4A; --nav-hover: #143C66; --nav-on: #2A5F98; --nav-on-text: #E6EAED; --nav-edge: #5E86AB;
+      --good: #5CC98A; --warn: #E0A93A; --poor: #EE8F52; --bad: #F0776B;
+      --good-bg: #12301F; --warn-bg: #33270C; --poor-bg: #38200F; --bad-bg: #3A1614;
+      --good-ink: #9FE3BC; --warn-ink: #F0CB7E; --poor-ink: #F7B88F; --bad-ink: #F9B3AB;
+      --r0: #1A2A3B; --r1: #235A8C; --r2: #3F8FD0; --r3: #A9CBEE;
+      --sea: #101B27; --land: #1D2B3A; --coast: #3A4B5D; --grat: #1C2A38; --shade: #000000; --shade-op: .32; --shade-edge: #5E7388;
+    }
+    :root[data-theme="night"] .stripe { gap: 0; }
+    :root[data-theme="night"] .stripe i:nth-child(2) { display: block; width: 6px; background: #E6EAED; }
+    :root[data-theme="night"] .pin { outline-color: var(--bg); }
+    :root[data-theme="night"] .leaflet-bar { border-color: var(--edge); }
+    :root[data-theme="night"] .leaflet-bar a { background: var(--panel); color: var(--text); border-bottom-color: var(--edge); }
+    :root[data-theme="night"] .leaflet-bar a:hover { background: var(--panel-2); }
+    :root[data-theme="night"] .leaflet-bar a.leaflet-disabled { background: var(--panel); color: #66788A; }
+    :root[data-theme="night"] .leaflet-control-attribution { background: rgba(22,33,46,.88); color: var(--muted); }
+    :root[data-theme="night"] .leaflet-control-attribution a { color: var(--signal); }
+  }
+  @media screen and (max-width: 640px) { :root[data-theme="night"] .stripe i:nth-child(2) { width: 4px; } }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--body); font-variant-numeric: tabular-nums; }
@@ -21,14 +48,14 @@
 
   /* Hull band with the racing stripe. The stripe hangs from its top edge, so a taller header
      (wrapped title on a phone) runs it further left instead of under the title. */
-  header { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px 24px; min-height: 99px; padding: 14px 24px 14px 156px; background: var(--panel); border-bottom: 3px solid var(--blue); }
+  header { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px 24px; min-height: 99px; padding: 14px 24px 14px 156px; background: var(--hull); border-bottom: 3px solid var(--fill); }
   .stripe { position: absolute; top: 0; bottom: 0; left: 72px; display: flex; gap: 6px; transform: skewX(-26deg); transform-origin: 0 0; }
   .stripe i { display: block; height: 100%; }
   .stripe i:nth-child(1) { width: 42px; background: var(--stripe); }
   .stripe i:nth-child(2) { display: none; }   /* the white gap is the hull showing through */
-  .stripe i:nth-child(3) { width: 10px; background: var(--blue); }
+  .stripe i:nth-child(3) { width: 10px; background: var(--stripe-blue); }
   h1, h2, h3, h4 { font-family: var(--display); font-stretch: 87.5%; font-weight: 600; }
-  h1 { font-size: 28px; line-height: 1.15; margin: 0; color: var(--blue); }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0; color: var(--title); }
   header p { margin: 3px 0 0; color: var(--muted); font-size: 15px; line-height: 1.4; }
   @media (max-width: 640px) {
     header { padding: 14px 14px 14px 86px; }
@@ -45,15 +72,15 @@
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 2px; padding: 16px; min-width: 0; }
   .card h2 { margin: 0 0 12px; font-size: 16px; line-height: 1.3; color: var(--blue); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
   .card h2 .right { margin-left: auto; font: 400 12.5px var(--body); color: var(--muted); }
-  .step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 2px; background: var(--blue); color: #fff; font-size: 13px; line-height: 1; }
+  .step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 2px; background: var(--fill); color: var(--on-fill); font-size: 13px; line-height: 1; }
 
   label { display: block; font-size: 12.5px; color: var(--muted); margin: 10px 0 4px; }
   label:first-child { margin-top: 0; }
   input, select, textarea { width: 100%; padding: 8px 10px; border-radius: 2px; border: 1px solid var(--edge); background: var(--well); color: var(--text); font: 15px/1.3 var(--display); font-variant-numeric: tabular-nums; }
-  ::placeholder { color: #6B7782; opacity: 1; }
+  ::placeholder { color: var(--hint); opacity: 1; }
   textarea { min-height: 70px; resize: vertical; font-family: var(--body); }
-  input[type=checkbox] { width: auto; margin: 0 6px 0 0; accent-color: var(--blue); }
-  input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--blue); }
+  input[type=checkbox] { width: auto; margin: 0 6px 0 0; accent-color: var(--accent); }
+  input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--accent); }
   input.invalid { border-color: var(--bad); }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .row > div > label { margin-top: 10px; }
@@ -61,15 +88,15 @@
   .check { display: flex; align-items: flex-start; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
   .btn { padding: 7px 12px; border-radius: 2px; border: 1px solid var(--edge); background: var(--panel); color: var(--text); font: 14px/1.3 var(--display); cursor: pointer; }
   .btn:hover { border-color: var(--blue); }
-  .btn.primary, .btn[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
-  .btn.primary:hover { background: #082C4E; }
+  .btn.primary, .btn[aria-pressed="true"] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+  .btn.primary:hover { background: var(--fill-hover); }
   .btn.danger:hover { border-color: var(--bad); color: var(--bad); }
   .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 2px; }
   .seg button { background: var(--panel); color: var(--text); border: 0; padding: 4px 10px; font: 13px/1.3 var(--display); cursor: pointer; }
   .seg button + button { border-left: 1px solid var(--edge); }
   .seg button:hover { background: var(--panel-2); }
-  .seg button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  .seg button[aria-pressed="true"] { background: var(--fill); color: var(--on-fill); }
   .seg button:focus-visible { position: relative; z-index: 1; }
   .sub { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
   .sub > b { font-size: 13px; }
@@ -148,7 +175,7 @@
 
   #map { height: 380px; border: 1px solid var(--line); background: var(--sea); }
   .leaflet-container { font: inherit; background: var(--sea); }
-  .pin { width: 16px; height: 16px; border-radius: 50%; background: var(--stripe); border: 2px solid #fff; outline: 1px solid var(--text); }
+  .pin { width: 16px; height: 16px; border-radius: 50%; background: var(--stripe); border: 2px solid var(--on-fill); outline: 1px solid var(--text); }
   .pin.b { background: var(--signal); }
 
   .toc { display: flex; flex-wrap: wrap; gap: 8px; }
